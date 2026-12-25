@@ -157,10 +157,11 @@ def fig1(path):
     box(4.7, 1.0, 2.2, 1.3, "Verified world state", "provenance-tracked facts", "#e0dcf7")
     box(7.4, 3.6, 2.0, 1.3, "Z3 solver", "precedence, MUS,\nmin-cost repair", "#d3f0e4")
     box(9.9, 2.3, 1.9, 1.3, "Runtime gate", "allow / repair /\nblock / escalate", "#fbebc7")
-    box(7.4, 1.0, 2.0, 1.3, "Audit trace", "rules, core, certificate", "#f4f3ef")
+    box(9.9, 0.3, 1.9, 1.2, "Audit trace", "rules, core,\ncertificate", "#f4f3ef")
     arr((3.9, 4.25), (4.7, 4.25)); arr((3.9, 1.65), (4.7, 1.65), "--"); arr((6.9, 4.25), (7.4, 4.25)); arr((5.8, 2.3), (5.8, 3.6))
-    arr((9.4, 4.25), (10.4, 3.6)); arr((10.85, 2.3), (6.9, 1.4)); arr((9.9, 2.6), (9.4, 1.65))
-    ax.text(4.3, 2.0, "data only:\nnever a rule", fontsize=6.5, color="#e34948", ha="center")
+    arr((9.4, 4.25), (10.4, 3.6)); arr((10.85, 2.3), (10.85, 1.5)); arr((9.9, 2.6), (6.9, 1.8))
+    ax.text(8.3, 2.35, "executed effects\n(verified)", fontsize=6.5, color=INK2, ha="center")
+    ax.text(2.15, 0.5, "tool text is data only: it can never create or waive a rule", fontsize=6.5, color="#e34948", ha="center")
     fig.savefig(path); plt.close(fig)
 fig1(OUT / "figures" / "figure1_trust_boundary.png")
 
@@ -262,6 +263,8 @@ print("Figure 5 case:", fig5(OUT / "figures" / "figure5_worked_trace.png"))
 
 # %%
 import importlib.metadata as _md
+pd.DataFrame(TEST_RESULTS, columns=["test", "status", "message"]).to_csv(OUT / "metrics" / "unit_tests.csv", index=False)
+jdump(TEST_NOTES, OUT / "metrics" / "test_notes.json")
 envv = {}
 for pkg in ["z3-solver", "agentdojo", "numpy", "pandas", "torch", "transformers", "accelerate", "bitsandbytes", "networkx", "scipy", "matplotlib"]:
     try:

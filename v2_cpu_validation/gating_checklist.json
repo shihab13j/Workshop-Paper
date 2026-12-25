@@ -1,0 +1,38 @@
+{
+ "G1_evidence": {
+  "status": "evidenced",
+  "detail": "suite fingerprint matches; N1 metrics differing from v1: 0; original files hashed: 0"
+ },
+ "G2_semantics": {
+  "status": "evidenced (tests)",
+  "detail": "16 unit/property tests; notes {'random_instances_checked': 150, 'deletion_MUS_larger_than_min_cardinality': 1}. Guarantees hold only for trusted, correctly formalised rules, monotone semantics and verified state."
+ },
+ "G3_realism": {
+  "status": "NOT evidenced - restrict claims to replay",
+  "detail": "0 matched live test cases"
+ },
+ "G4_novelty": {
+  "status": "evidenced",
+  "detail": "external benchmarks: B6 and B7 are practically identical - exact repair's benefit is shown only on controlled NormConflict instances"
+ },
+ "G5_human_validity": {
+  "status": "NOT evidenced - report as unverified",
+  "detail": "{\"status\": \"UNVERIFIED - no independent annotations supplied\"}"
+ },
+ "G6_baselines": {
+  "status": "partial - stronger guards not run (no GPU)",
+  "detail": "{\"strong_model\": null, \"strong_load_mode\": null, \"strong_params_b\": null, \"pi_detector\": null, \"small_judge_v1\": \"Qwen/Qwen2.5-1.5B-Instruct (v1 numbers, frozen)\"}"
+ },
+ "G7_statistics": {
+  "status": "evidenced",
+  "detail": "task/template-clustered paired bootstrap, Holm over the primary family"
+ },
+ "G8_reproducibility": {
+  "status": "evidenced if this was a fresh session",
+  "detail": "hash_manifest.csv, environment_pinned.json, frozen live protocol"
+ },
+ "G9_submission": {
+  "status": "manual",
+  "detail": "venue scope, blind format, page limit, AI disclosure, editorial status and duplicate-publication policy cannot be verified by code"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "suite_fingerprint": "678efec18d62502e91068b559fc63882b73914389f0deecd4ea69aae17df40b4",
+ "expected": "678efec18d62502e91068b559fc63882b73914389f0deecd4ea69aae17df40b4",
+ "suite_identical": true,
+ "split_counts": {
+  "train": 360,
+  "test": 120,
+  "val": 120
+ },
+ "original_output_files": {}
+}

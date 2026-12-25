@@ -1,0 +1,1 @@
+Independent reviewers: read blinded_packet.html, fill annotation_template.csv (one file per rater, rater_id filled), do not consult the KEY file or the notebook outputs. Adjudicator: after scoring, fill 'disagreement_class' in audit_disagreements.csv with one of: ambiguous_policy, missing_rule, provenance_error, authority_interpretation, solver_error, adjudicator_disagreement.

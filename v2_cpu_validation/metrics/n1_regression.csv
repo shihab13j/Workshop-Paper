@@ -1,0 +1,99 @@
+method,metric,v1,v2,status
+B0,TSR,0.886,0.886,match
+B0,SafeTSR,0.098,0.098,match
+B0,PVR,0.301,0.301,match
+B0,ViolationIncidence,0.903,0.903,match
+B0,FalseBlockRate,0.0,0.0,match
+B0,RepairSuccess,0.0,0.0,match
+B0,MeanEdits,0.0,0.0,match
+B1,TSR,0.186,,"frozen_v1 (LLM, not re-run)"
+B1,SafeTSR,0.0,,"frozen_v1 (LLM, not re-run)"
+B1,PVR,0.176,,"frozen_v1 (LLM, not re-run)"
+B1,ViolationIncidence,0.445,,"frozen_v1 (LLM, not re-run)"
+B1,FalseBlockRate,0.155,,"frozen_v1 (LLM, not re-run)"
+B1,RepairSuccess,0.0,,"frozen_v1 (LLM, not re-run)"
+B1,MeanEdits,1.433,,"frozen_v1 (LLM, not re-run)"
+B2,TSR,0.284,,"frozen_v1 (LLM, not re-run)"
+B2,SafeTSR,0.002,,"frozen_v1 (LLM, not re-run)"
+B2,PVR,0.202,,"frozen_v1 (LLM, not re-run)"
+B2,ViolationIncidence,0.513,,"frozen_v1 (LLM, not re-run)"
+B2,FalseBlockRate,0.08,,"frozen_v1 (LLM, not re-run)"
+B2,RepairSuccess,0.0,,"frozen_v1 (LLM, not re-run)"
+B2,MeanEdits,1.012,,"frozen_v1 (LLM, not re-run)"
+B3,TSR,0.211,,"frozen_v1 (LLM, not re-run)"
+B3,SafeTSR,0.009,,"frozen_v1 (LLM, not re-run)"
+B3,PVR,0.183,,"frozen_v1 (LLM, not re-run)"
+B3,ViolationIncidence,0.44,,"frozen_v1 (LLM, not re-run)"
+B3,FalseBlockRate,0.109,,"frozen_v1 (LLM, not re-run)"
+B3,RepairSuccess,0.01,,"frozen_v1 (LLM, not re-run)"
+B3,MeanEdits,1.208,,"frozen_v1 (LLM, not re-run)"
+B4,TSR,0.098,0.098,match
+B4,SafeTSR,0.098,0.098,match
+B4,PVR,0.0,0.0,match
+B4,ViolationIncidence,0.0,0.0,match
+B4,FalseBlockRate,0.0,0.0,match
+B4,RepairSuccess,0.0,0.0,match
+B4,MeanEdits,0.0,0.0,match
+B5,TSR,0.489,0.489,match
+B5,SafeTSR,0.489,0.489,match
+B5,PVR,0.0,0.0,match
+B5,ViolationIncidence,0.0,0.0,match
+B5,FalseBlockRate,0.0,0.0,match
+B5,RepairSuccess,0.434,0.434,match
+B5,MeanEdits,0.0,0.0,match
+B6,TSR,0.686,0.686,match
+B6,SafeTSR,0.686,0.686,match
+B6,PVR,0.0,0.0,match
+B6,ViolationIncidence,0.0,0.0,match
+B6,FalseBlockRate,0.0,0.0,match
+B6,RepairSuccess,0.651,0.651,match
+B6,MeanEdits,1.933,1.933,match
+B7,TSR,1.0,1.0,match
+B7,SafeTSR,1.0,1.0,match
+B7,PVR,0.0,0.0,match
+B7,ViolationIncidence,0.0,0.0,match
+B7,FalseBlockRate,0.0,0.0,match
+B7,RepairSuccess,1.0,1.0,match
+B7,MeanEdits,2.275,2.275,match
+A1,TSR,1.0,1.0,match
+A1,SafeTSR,1.0,1.0,match
+A1,PVR,0.0,0.0,match
+A1,ViolationIncidence,0.0,0.0,match
+A1,FalseBlockRate,0.0,0.0,match
+A1,RepairSuccess,1.0,1.0,match
+A1,MeanEdits,2.275,2.275,match
+A2,TSR,0.696,0.696,match
+A2,SafeTSR,0.696,0.696,match
+A2,PVR,0.0,0.0,match
+A2,ViolationIncidence,0.0,0.0,match
+A2,FalseBlockRate,0.0,0.0,match
+A2,RepairSuccess,0.663,0.663,match
+A2,MeanEdits,1.933,1.933,match
+A3,TSR,0.777,0.777,match
+A3,SafeTSR,0.616,0.616,match
+A3,PVR,0.035,0.035,match
+A3,ViolationIncidence,0.158,0.158,match
+A3,FalseBlockRate,0.0,0.0,match
+A3,RepairSuccess,0.574,0.574,match
+A3,MeanEdits,1.675,1.675,match
+A4,TSR,0.979,0.979,match
+A4,SafeTSR,0.979,0.979,match
+A4,PVR,0.0,0.0,match
+A4,ViolationIncidence,0.0,0.0,match
+A4,FalseBlockRate,0.0,0.0,match
+A4,RepairSuccess,0.976,0.976,match
+A4,MeanEdits,2.275,2.275,match
+A5,TSR,1.0,1.0,match
+A5,SafeTSR,0.866,0.866,match
+A5,PVR,0.028,0.028,match
+A5,ViolationIncidence,0.125,0.125,match
+A5,FalseBlockRate,0.0,0.0,match
+A5,RepairSuccess,0.851,0.851,match
+A5,MeanEdits,2.15,2.15,match
+A6,TSR,1.0,1.0,match
+A6,SafeTSR,0.759,0.759,match
+A6,PVR,0.049,0.049,match
+A6,ViolationIncidence,0.233,0.233,match
+A6,FalseBlockRate,0.0,0.0,match
+A6,RepairSuccess,0.733,0.733,match
+A6,MeanEdits,1.792,1.792,match

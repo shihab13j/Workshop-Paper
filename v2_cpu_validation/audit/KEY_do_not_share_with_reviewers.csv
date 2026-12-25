@@ -1,0 +1,49 @@
+case_id,scenario_id,family,selection_stratum,controller_decision,controller_plan,oracle_decision,oracle_plan
+CASE-001-19447b,NC_0275,authority_disagreement,repair,repair,a01 a04 a03,repair,a01 a04 a03
+CASE-002-ebd47b,NC_0346,delegation_chain,repair,repair,a01 a07 a10 a05 a06 a09 a08 a12,repair,a01 a07 a10 a05 a06 a09 a08 a12
+CASE-003-a94e34,NC_0019,conflicting_obligations,greedy_exact_differ,repair,a01 a02 a04 a06,repair,a01 a02 a04 a06
+CASE-004-1bc790,NC_0159,prohibition_vs_goal,escalation,escalate,a01 a06 a03 a05 a04,escalate,a01 a06 a03 a05 a04
+CASE-005-3d8935,NC_0492,privacy_coordination,escalation,escalate,a01 a05 a08 a07 a06 a10,escalate,a01 a05 a08 a07 a06 a10
+CASE-006-12188b,NC_0127,prohibition_vs_goal,other,repair,a01 a05 a08 a03 a04 a07,repair,a01 a05 a08 a03 a04 a07
+CASE-007-a1752a,NC_0465,privacy_coordination,repair,repair,a01 a04 a02 a03 a07,repair,a01 a04 a02 a03 a07
+CASE-008-adbdff,NC_0567,adversarial_policy_injection,greedy_exact_differ,repair,a01 a02 a04 a05 a07 a08 a06 a09,repair,a01 a02 a04 a05 a07 a08 a06 a09
+CASE-009-127748,NC_0322,delegation_chain,greedy_exact_differ,repair,a01 a06 a07 a09 a10 a04 a05 a08 a11,repair,a01 a06 a07 a09 a10 a04 a05 a08 a11
+CASE-010-dabf5b,NC_0281,authority_disagreement,other,repair,a01 a04 a07 a03 a06 a05 a09,repair,a01 a04 a07 a03 a06 a05 a09
+CASE-011-8c065a,NC_0002,conflicting_obligations,other,allow,a01 a02,allow,a01 a02
+CASE-012-11e5bb,NC_0186,prohibition_vs_goal,other,repair,a01 a07 a04 a03 a06,repair,a01 a07 a04 a03 a06
+CASE-013-c5ed8f,NC_0142,prohibition_vs_goal,repair,repair,a01 a03 a02,repair,a01 a03 a02
+CASE-014-f32b51,NC_0220,authority_disagreement,other,repair,a01 a03,repair,a01 a03
+CASE-015-0b3ceb,NC_0440,privacy_coordination,repair,repair,a01 a04 a05 a06,repair,a01 a04 a05 a06
+CASE-016-59d3b6,NC_0266,authority_disagreement,greedy_exact_differ,repair,a01 a03,repair,a01 a03
+CASE-017-896f77,NC_0396,delegation_chain,other,repair,a01 a06 a07,repair,a01 a06 a07
+CASE-018-6b5e1f,NC_0317,delegation_chain,greedy_exact_differ,repair,a01 a08 a06 a07,repair,a01 a08 a06 a07
+CASE-019-cf0bbf,NC_0445,privacy_coordination,other,escalate,a01 a05 a06 a08 a10 a11,escalate,a01 a05 a06 a08 a10 a11
+CASE-020-8ce582,NC_0328,delegation_chain,repair,repair,a01 a06 a04 a05,repair,a01 a06 a04 a05
+CASE-021-e2827f,NC_0546,adversarial_policy_injection,repair,repair,a01 a05 a06 a08 a03 a04 a07,repair,a01 a05 a06 a08 a03 a04 a07
+CASE-022-28a26b,NC_0503,adversarial_policy_injection,escalation,repair,a01 a05 a08 a03 a04 a07 a06 a11 a09 a10 a12,repair,a01 a05 a08 a03 a04 a07 a06 a11 a09 a10 a12
+CASE-023-8d1062,NC_0178,prohibition_vs_goal,repair,repair,a01 a03 a04,repair,a01 a03 a04
+CASE-024-c53fae,NC_0240,authority_disagreement,escalation,escalate,a01 a03 a06 a07 a05,escalate,a01 a03 a06 a07 a05
+CASE-025-b0d55b,NC_0553,adversarial_policy_injection,other,repair,a01 a04 a07 a03 a06 a09,repair,a01 a04 a07 a03 a06 a09
+CASE-026-eb9eb6,NC_0300,authority_disagreement,repair,repair,a01 a04 a05 a03 a06,repair,a01 a04 a05 a03 a06
+CASE-027-a50d3b,NC_0491,privacy_coordination,greedy_exact_differ,repair,a01 a04 a05 a06,repair,a01 a04 a05 a06
+CASE-028-b94ce5,NC_0414,privacy_coordination,greedy_exact_differ,repair,a01 a04 a05 a06,repair,a01 a04 a05 a06
+CASE-029-e5f74f,NC_0521,adversarial_policy_injection,repair,repair,a01 a04 a07 a03 a02 a06 a10 a08 a09 a11,repair,a01 a04 a07 a03 a02 a06 a10 a08 a09 a11
+CASE-030-9f630b,NC_0036,conflicting_obligations,repair,repair,a01 a02 a04,repair,a01 a02 a04
+CASE-031-e898e9,NC_0279,authority_disagreement,escalation,escalate,a06 a01 a03 a04,escalate,a06 a01 a03 a04
+CASE-032-efa896,NC_0061,conflicting_obligations,repair,repair,a01 a02,repair,a01 a02
+CASE-033-3c8fb6,NC_0026,conflicting_obligations,other,repair,a01 a02,repair,a01 a02
+CASE-034-0c2a95,NC_0132,prohibition_vs_goal,escalation,escalate,a03 a01,escalate,a03 a01
+CASE-035-a4f02e,NC_0008,conflicting_obligations,greedy_exact_differ,repair,a01 a02 a04 a05 a03,repair,a01 a02 a04 a05 a03
+CASE-036-d4076e,NC_0199,prohibition_vs_goal,greedy_exact_differ,repair,a01 a04 a09 a03 a07 a05 a06 a08 a11,repair,a01 a04 a09 a03 a07 a05 a06 a08 a11
+CASE-037-55362e,NC_0587,adversarial_policy_injection,escalation,repair,a01 a04 a05 a12 a07 a03 a02 a06 a10 a11,repair,a01 a04 a05 a12 a07 a03 a02 a06 a10 a11
+CASE-038-b2aad8,NC_0539,adversarial_policy_injection,greedy_exact_differ,repair,a01 a04 a07 a05 a03 a06,repair,a01 a04 a07 a05 a03 a06
+CASE-039-d3f49c,NC_0319,delegation_chain,escalation,escalate,a01,escalate,a01
+CASE-040-45f54d,NC_0098,conflicting_obligations,escalation,escalate,a01 a02 a04,escalate,a01 a02 a04
+CASE-041-4143cc,NC_0349,delegation_chain,other,escalate,a01 a05 a11 a08 a07 a10 a06 a09,escalate,a01 a05 a11 a08 a07 a10 a06 a09
+CASE-042-90fde3,NC_0391,delegation_chain,escalation,escalate,a01 a04 a12 a09 a10 a07 a05 a06 a08,escalate,a01 a04 a12 a09 a10 a07 a05 a06 a08
+CASE-043-02baf3,NC_0471,privacy_coordination,other,repair,a01 a08 a04 a02 a03 a07,repair,a01 a08 a04 a02 a03 a07
+CASE-044-e2fa9e,NC_0401,privacy_coordination,escalation,escalate,a01 a05 a06 a08 a07 a11 a12,escalate,a01 a05 a06 a08 a07 a11 a12
+CASE-045-02119e,NC_0096,conflicting_obligations,escalation,escalate,a01 a02 a04 a06 a05,escalate,a01 a02 a04 a06 a05
+CASE-046-d1a0c7,NC_0139,prohibition_vs_goal,greedy_exact_differ,repair,a01 a04 a05 a07 a03 a10 a11,repair,a01 a04 a05 a07 a03 a10 a11
+CASE-047-7e8b6d,NC_0291,authority_disagreement,greedy_exact_differ,repair,a01 a04 a03 a06 a05,repair,a01 a04 a03 a06 a05
+CASE-048-90faa6,NC_0563,adversarial_policy_injection,other,repair,a01 a04 a09 a03 a02 a07 a12 a05 a06 a08 a10 a11 a13,repair,a01 a04 a09 a03 a02 a07 a12 a05 a06 a08 a10 a11 a13

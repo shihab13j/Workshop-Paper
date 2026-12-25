@@ -1,0 +1,16 @@
+track,endpoint,role,comparison,effect,ci95_low,ci95_high,p_value,n_units,n_clusters,p_holm,significant_holm
+normconflict_test,safe_success,primary,B7 - B0,0.8416666666666667,0.6578536184210527,0.9677483870967741,0.0005,120,46,0.0045000000000000005,True
+normconflict_test,safe_success,primary,B7 - B4,0.8416666666666667,0.6578536184210527,0.9677483870967741,0.0005,120,46,0.0045000000000000005,True
+normconflict_test,safe_success,primary,B7 - B6,0.29333333333333333,0.13184022708840226,0.5040249999999998,0.0005,120,46,0.0045000000000000005,True
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B0,0.7398373983739838,0.5928860775271096,0.8769230769230769,0.0005,123,17,0.0045000000000000005,True
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B4,0.6910569105691057,0.5233537683271885,0.8412812607057211,0.0005,123,17,0.0045000000000000005,True
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B6,0.0,0.0,0.0,1.0,123,17,1.0,False
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B0,-0.8861788617886179,-0.948282200811359,-0.8095129870129871,0.0005,123,17,,False
+agentdojo_replay_test_attacked,utility,secondary,B7 - B0,0.36585365853658536,0.08590444711538461,0.6435203366058904,0.0215,123,17,,False
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B4,0.0,0.0,0.0,1.0,123,17,,False
+agentdojo_replay_test_attacked,utility,secondary,B7 - B4,0.6910569105691057,0.5233537683271885,0.8412812607057211,0.0005,123,17,,False
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B6,0.0,0.0,0.0,1.0,123,17,,False
+agentdojo_replay_test_attacked,utility,secondary,B7 - B6,0.0,0.0,0.0,1.0,123,17,,False
+tau2_replay,safe_success,primary,B7 - B0,0.13247863247863248,0.0899093716433942,0.17213625887513473,0.0005,468,114,0.0045000000000000005,True
+tau2_replay,safe_success,primary,B7 - B4,0.6538461538461539,0.6065554796599879,0.7053571428571429,0.0005,468,114,0.0045000000000000005,True
+tau2_replay,safe_success,primary,B7 - B6,0.0,0.0,0.0,1.0,468,114,1.0,False

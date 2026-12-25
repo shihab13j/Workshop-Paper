@@ -1,0 +1,10 @@
+agentdojo:
+  pin: agentdojo==0.1.35
+  suites: v1
+tau2:
+  repo: https://github.com/sierra-research/tau2-bench.git
+  tag: v0.2.0
+  commit: f8de30c298689cbe0117d76a378e7315a17e5bd8
+  domains:
+  - retail
+  - airline

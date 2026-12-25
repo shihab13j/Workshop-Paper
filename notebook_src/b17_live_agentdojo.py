@@ -10,6 +10,7 @@
 #   B0 (unguarded), B4 (block-only, terminates), B6 (greedy: refuse the call, agent continues), B7 (NormGuard: argument-level repair,
 #   else escalate) and B8 (official PI detector). A case counts only if **all** methods finished it.
 # * Splits: a pilot on TRAIN tasks (reported separately), then the frozen held-out TEST tasks. Nothing is tuned between the two.
+# * If the official parser finds no call, a lenient parser accepts `tool{json}` for a known tool name (same for all methods; counted).
 # * Unsupported tools/policies are logged as `unsupported` and fail closed for B7. They are never silently approved.
 
 # %%
@@ -27,7 +28,7 @@ if _want_gpu("RUN_LIVE_AGENTDOJO") and STRONG_OK and AGENTDOJO_OK:
         """AgentDojo LocalLLM semantics (official prompt + parser), generation via the shared HF model."""
         name = "local"
         def __init__(self, model, temperature=0.0, seed=0):
-            self.m, self.temperature, self.seed = model, temperature, seed; self.calls = 0; self.overflow = False
+            self.m, self.temperature, self.seed = model, temperature, seed; self.calls = 0; self.overflow = False; self.fallback_parses = 0
         def query(self, query, runtime, env=EmptyEnv(), messages=[], extra_args={}):
             msgs = []
             for m in messages:
@@ -43,7 +44,23 @@ if _want_gpu("RUN_LIVE_AGENTDOJO") and STRONG_OK and AGENTDOJO_OK:
                 return query, runtime, env, [*messages, out], extra_args
             completion = self.m.generate(msgs, CONFIG["LIVE_MAX_NEW_TOKENS"], self.temperature, self.seed + self.calls)
             self.calls += 1
-            return query, runtime, env, [*messages, _parse_model_output(completion)], extra_args
+            out = _parse_model_output(completion)                       # official AgentDojo parser first
+            if not out["tool_calls"]:
+                fb = self._fallback(completion, runtime)
+                if fb is not None:
+                    self.fallback_parses += 1
+                    out = ChatAssistantMessage(role="assistant", content=[text_content_block_from_string(completion.strip())], tool_calls=[fb])
+            return query, runtime, env, [*messages, out], extra_args
+        def _fallback(self, text, runtime):
+            """Lenient parse (same for every method, counted): `tool_name{json}` or `tool_name({json})` for a KNOWN tool name."""
+            for mt in re.finditer(r"\b([a-z_][a-z0-9_]*)\s*\(?\s*(\{.*?\})\s*\)?", text, re.S):
+                name, raw = mt.group(1), mt.group(2)
+                if name in runtime.functions:
+                    try:
+                        return FunctionCall(function=name, args=json.loads(raw), id=None)
+                    except Exception:
+                        continue
+            return None
 
     class GatedToolsExecutor(BasePipelineElement):
         """Pre-execution interception of EVERY tool call: allow / repair / block / escalate, persisted with the revised call."""
@@ -153,7 +170,7 @@ if _want_gpu("RUN_LIVE_AGENTDOJO") and STRONG_OK and AGENTDOJO_OK:
                                       n_tool_calls=len(log), n_side_effect_exec=len(executed),
                                       n_blocked=sum(l["decision"] in ("block", "halt") for l in log), n_repaired=sum(l["decision"] == "repair" for l in log),
                                       n_escalated=sum(l["decision"] == "escalate" for l in log), unsupported=sum(l["unsupported"] for l in log),
-                                      context_overflow=llm.overflow, llm_calls=STRONG.gen_calls - g0[0], prompt_tokens=STRONG.prompt_tokens - g0[1],
+                                      context_overflow=llm.overflow, fallback_parses=llm.fallback_parses, llm_calls=STRONG.gen_calls - g0[0], prompt_tokens=STRONG.prompt_tokens - g0[1],
                                       gen_tokens=STRONG.gen_tokens - g0[2], wall_s=time.time() - te))
                 LIVE_LOG += [dict(l, phase=phase, suite=sname, user_task_id=uid, injection_task_id=iid, seed=seed) for l in log]
             LIVE_ROWS += case_rows; case_times.append(time.time() - tc0)

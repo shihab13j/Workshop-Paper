@@ -1,0 +1,7 @@
+python: 3.13.18
+z3: 5.5.0
+numpy: 2.5.5
+pandas: 3.1.2
+agentdojo: agentdojo==0.1.35
+tau2_tag: v0.2.0
+tau2_commit: f8de30c298689cbe0117d76a378e7315a17e5bd8

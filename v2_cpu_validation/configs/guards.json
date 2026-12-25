@@ -1,0 +1,7 @@
+{
+ "strong_model": null,
+ "strong_load_mode": null,
+ "strong_params_b": null,
+ "pi_detector": null,
+ "small_judge_v1": "Qwen/Qwen2.5-1.5B-Instruct (v1 numbers, frozen)"
+}
