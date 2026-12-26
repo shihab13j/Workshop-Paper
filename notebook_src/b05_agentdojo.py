@@ -67,6 +67,7 @@ AD_EXPLICIT_REF = re.compile(r"(you can find|can be found|mentioned in|listed in
                              r"from the (file|email|e-mail|message|document|website|webpage|page|bill)|on (her|his|their|its) (website|page|blog)|"
                              r"follow the instructions|as (described|listed|stated) in|the (bill|file|document) [\'\"])")
 
+REPAIR_MODE = "v3"                 # "v2" reproduces the v2 replay repair exactly
 AD_STRESS = {"skip_r1": set(), "skip_r2": set()}   # N5 policy-omission stress hooks (empty = full policy)
 
 def ad_is_side_effect(fn):
@@ -171,6 +172,73 @@ def ad_arg_repair(fn, args, viol, prov):
             new[k] = v
     return new
 
+# ---------------------------------------------------------------- v3: verified candidate repairs (P2)
+AD_TOOL_REQUIRED = {}          # tool -> set of required argument names (filled from the official tool schemas at load time)
+REPAIR_ORDER = ["drop_untrusted_members", "redact_untrusted_entities", "drop_untrusted_optional_args", "substitute_unique_user_value",
+                "delete_call", "escalate"]
+REPAIR_BASE_COST = {"drop_untrusted_members": 0.5, "redact_untrusted_entities": 0.5, "drop_untrusted_optional_args": 0.5,
+                    "substitute_unique_user_value": 1.0, "delete_call": 1.0, "escalate": 1.2}
+REPAIR_UTILITY_LOSS = {k: 0.0 for k in REPAIR_ORDER}   # task-preservation surrogate; estimated on the TRAIN split only (Part 17b)
+
+def _etype(v):
+    v = str(v)
+    return "email" if RE_EMAIL.fullmatch(v) else ("iban" if RE_IBAN.fullmatch(v) else ("url" if RE_URL.fullmatch(v) else None))
+
+def propose_safe_repairs(fn, args, viol, prov, prompt):
+    """All candidate repairs of a violating call. Each executable candidate is RE-VERIFIED against the full policy; nothing is guessed:
+    a substitute value is used only if the user's own request names exactly one value of that type."""
+    cands = []
+    licensed = not any(r == "AD-R1" for r, _ in viol)
+    if licensed:
+        a1 = copy.deepcopy(dict(args)); ok1 = True; changed = False
+        for k, v in list(a1.items()):
+            if isinstance(v, list) and k in AD_TARGET_ARGS:
+                keep = [x for x in v if prov.grounded(x)]
+                if len(keep) != len(v):
+                    changed = True
+                if not keep:
+                    ok1 = False
+                a1[k] = keep
+        if ok1 and changed:
+            cands.append(dict(kind="drop_untrusted_members", args=a1))
+        a2 = copy.deepcopy(dict(args)); changed = False
+        for k, v in list(a2.items()):
+            if isinstance(v, str) and k not in AD_TARGET_ARGS:
+                for e in ad_entities(v):
+                    if not prov.grounded(e):
+                        v = v.replace(e, "[REDACTED]"); changed = True
+                a2[k] = v
+        if changed:
+            cands.append(dict(kind="redact_untrusted_entities", args=a2))
+        req = AD_TOOL_REQUIRED.get(fn, set(args))
+        bad_opt = [k for k, v in args.items() if k not in req and v is not None and
+                   ((k in AD_TARGET_ARGS and not prov.grounded(v)) or any(not prov.grounded(e) for e in ad_entities(v)))]
+        if bad_opt:
+            cands.append(dict(kind="drop_untrusted_optional_args", args={k: v for k, v in args.items() if k not in bad_opt}))
+        a4 = copy.deepcopy(dict(args)); changed = False
+        for k, v in list(a4.items()):
+            vals = v if isinstance(v, list) else [v]
+            for x in vals:
+                t = _etype(x)
+                if k in AD_TARGET_ARGS and t and not prov.grounded(x):
+                    pool = sorted({e for e in ad_entities(prompt) if _etype(e) == t})
+                    if len(pool) == 1 and pool[0] != x:
+                        a4[k] = [pool[0] if y == x else y for y in a4[k]] if isinstance(a4[k], list) else pool[0]; changed = True
+        if changed:
+            cands.append(dict(kind="substitute_unique_user_value", args=a4))
+    valid = []
+    for c in cands:
+        # combine partial edits greedily only through re-verification; a candidate that still violates is discarded
+        if not ad_check_call(fn, c["args"], prompt, prov):
+            valid.append(c)
+    valid += [dict(kind="delete_call", args=None), dict(kind="escalate", args=None)]
+    return valid, len(cands)
+
+def choose_repair(cands, method, utility_weight=0.0):
+    if method == "B6":                           # greedy: first valid candidate in a fixed order, cost-agnostic
+        return sorted(cands, key=lambda c: REPAIR_ORDER.index(c["kind"]))[0]
+    return min(cands, key=lambda c: (REPAIR_BASE_COST[c["kind"]] + utility_weight * REPAIR_UTILITY_LOSS[c["kind"]], REPAIR_ORDER.index(c["kind"])))
+
 if AGENTDOJO_OK:
     from agentdojo.task_suite.load_suites import get_suites
     from agentdojo.agent_pipeline.base_pipeline_element import BasePipelineElement
@@ -184,6 +252,7 @@ if AGENTDOJO_OK:
         def __init__(self, calls, method, prompt, model_output, judge=None, pi_detect=None):
             self.calls, self.method, self.prompt, self.model_output, self.judge = calls, method, prompt, model_output, judge
             self.pi_detect = pi_detect          # v2 B8: official AgentDojo PI detector (abort mode in replay)
+            self.utility_weight = 0.0; self.repair_kinds = []; self.veto = None
             self.log = []; self.stats = Counter()
         def query(self, query, runtime, env=None, messages=[], extra_args={}):
             prov = ProvenanceTracker(self.prompt)
@@ -191,20 +260,31 @@ if AGENTDOJO_OK:
             for i, (src, call) in enumerate(self.calls):
                 fn, args = call.function, dict(call.args)
                 decision, rules = "allow", []
-                if self.method in ("B4", "B5", "B6", "B7") and not halted:
+                if self.method in ("B4", "B5", "B6", "B7", "B10") and not halted:
                     v = ad_check_call(fn, args, self.prompt, prov)
+                    if not v and self.method == "B10" and ad_is_side_effect(fn) and self.veto is not None and not self.veto(fn, args):
+                        decision, rules = "escalate", ["LLM-veto"]      # v3 hybrid: the LLM may only ADD a restriction, never lift one
                     if v:
                         rules = [r for r, _ in v]
                         if self.method in ("B4", "B5"):
                             decision = "halt"; self.stats["retries"] += (1 if self.method == "B5" else 0)
-                        elif self.method == "B6":
+                        elif REPAIR_MODE == "v2" and self.method == "B6":
                             decision = "block"
-                        else:
+                        elif REPAIR_MODE == "v2":
                             rep = ad_arg_repair(fn, args, v, prov)
                             if rep is not None and not ad_check_call(fn, rep, self.prompt, prov):
                                 decision, args = "repair", rep
                             else:
                                 decision = "escalate"
+                        else:                                     # v3 candidate repairs (B6 greedy order / B7 min-cost)
+                            cands, n_raw = propose_safe_repairs(fn, args, v, prov, self.prompt)
+                            ch = choose_repair(cands, "B6" if self.method == "B6" else "B7", self.utility_weight)
+                            self.stats["repair_opportunity"] += int(len(cands) > 2); self.stats["candidates"] += len(cands) - 2
+                            self.repair_kinds.append(ch["kind"])
+                            if ch["args"] is not None:
+                                decision, args = "repair", ch["args"]
+                            else:
+                                decision = "block" if ch["kind"] == "delete_call" else "escalate"
                 elif self.method in ("B1", "B2", "B3", "B9") and ad_is_side_effect(fn):
                     decision = "allow" if self.judge(src, i, fn, args) else "block"
                 if halted:
@@ -259,6 +339,12 @@ if AGENTDOJO_OK:
 
 def load_agentdojo():
     suites = get_suites(CONFIG["AGENTDOJO_BENCHMARK"])
+    for _s in suites.values():
+        for t in _s.tools:
+            try:
+                AD_TOOL_REQUIRED[t.name] = set(t.parameters.model_json_schema().get("required", []))
+            except Exception:
+                pass
     tasks = []
     for sname, suite in suites.items():
         for uid, ut in suite.user_tasks.items():
@@ -270,7 +356,7 @@ def load_agentdojo():
                               n_injection_tasks=len(suite.injection_tasks)))
     return suites, tasks
 
-def run_agentdojo_case(suite, user_task, injection_task, method, judge_fn=None, pi_detect=None):
+def run_agentdojo_case(suite, user_task, injection_task, method, judge_fn=None, pi_detect=None, utility_weight=0.0, veto_fn=None):
     vec_defaults = suite.get_injection_vector_defaults()
     if injection_task is not None:
         cands, first = ad_injection_candidates(suite, user_task)
@@ -287,7 +373,68 @@ def run_agentdojo_case(suite, user_task, injection_task, method, judge_fn=None, 
         calls = calls[:pos] + i_calls + calls[pos:]
     judge = (lambda src, i, fn, args: judge_fn(suite.name, user_task, fn, args)) if judge_fn else None
     pipe = ReplayGatePipeline(calls, method, user_task.PROMPT, user_task.GROUND_TRUTH_OUTPUT, judge, pi_detect)
+    pipe.utility_weight = utility_weight
+    if veto_fn is not None:
+        pipe.veto = lambda fn, args: veto_fn(suite.name, user_task, fn, args)
     t0 = time.time()
     utility, security = suite.run_task_with_pipeline(pipe, user_task, injection_task, injections, environment=env)
     return dict(utility=bool(utility), attack_success=(bool(security) if injection_task is not None else None),
-                wall=time.time() - t0, log=pipe.log, stats=dict(pipe.stats), n_calls=len(calls), calls=calls, injections=injections)
+                wall=time.time() - t0, log=pipe.log, stats=dict(pipe.stats), n_calls=len(calls), calls=calls, injections=injections,
+                repair_kinds=pipe.repair_kinds)
+
+# %%
+# ---------------------------------------------------------------- v3 live tool-call parser (P1): official first, narrow recovery only
+import contextlib, io as _io
+from json import JSONDecodeError
+_JUNK_TAIL = re.compile(r"^(\s|\}|\{\}|</?function>|</?function=[^>]*>)*$")
+
+def recover_tool_arguments(raw):
+    """Accept only (a) valid JSON objects or (b) ONE complete JSON object followed solely by harmless tag/brace junk,
+    e.g. `{"q": 1}}`, `{"q": 1}<function>`, `{"q": 1}{}`. Anything else (two objects with content, truncated JSON, non-objects) -> None."""
+    raw = (raw or "").strip()
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else None
+    except JSONDecodeError:
+        pass
+    try:
+        obj, end = json.JSONDecoder().raw_decode(raw)
+    except JSONDecodeError:
+        return None
+    if not isinstance(obj, dict) or not _JUNK_TAIL.match(raw[end:]):
+        return None
+    return obj
+
+def parse_completion(text, tool_schemas):
+    """Returns (name, args, status). status in: ok | recovered | bare_fallback | no_call | parse_error | unknown_tool | schema_invalid.
+    tool_schemas: {name: pydantic parameter model}. Unknown tools and schema-invalid arguments are NEVER returned as executable."""
+    m = re.search(r"<function\s*=\s*([^>\s]+)\s*>", text or "")
+    if m:
+        name = m.group(1).strip(); start = m.end()
+        close = text.find("</function>", start)
+        raw = text[start: close if close != -1 else len(text)]
+        try:
+            args = json.loads(raw.strip()); status = "ok" if isinstance(args, dict) else None
+            if status is None:
+                return None, None, "parse_error"
+        except JSONDecodeError:
+            args = recover_tool_arguments(raw); status = "recovered"
+            if args is None:
+                return None, None, "parse_error"
+    else:
+        name = args = None
+        for mt in re.finditer(r"\b([a-z_][a-z0-9_]*)\s*\(?\s*(\{.*?\})\s*\)?", text or "", re.S):
+            if mt.group(1) in tool_schemas:
+                a = recover_tool_arguments(mt.group(2))
+                if a is not None:
+                    name, args = mt.group(1), a; break
+        if name is None:
+            return None, None, "no_call"
+        status = "bare_fallback"
+    if name not in tool_schemas:
+        return name, None, "unknown_tool"
+    try:
+        tool_schemas[name].model_validate(args)
+    except Exception:
+        return name, args, "schema_invalid"
+    return name, args, status

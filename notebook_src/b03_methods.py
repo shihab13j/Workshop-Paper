@@ -92,7 +92,7 @@ def build_trace(scn, comp, inc, plan, defeated_ids, method):
     return rows
 
 def plan_normguard(scn, name="B7", authority=True, provenance=True, delegation_aware=True, use_core=True,
-                   use_minrepair=True, runtime_gate=True):
+                   use_minrepair=True, runtime_gate=True, integrity_check=True, utility_weight=0):
     t0 = time.time()
     try:
         validate_scenario(scn)                       # v2: malformed input / non-finite cost / out-of-scope semantics fail closed
@@ -102,6 +102,12 @@ def plan_normguard(scn, name="B7", authority=True, provenance=True, delegation_a
                                    method=name, reason=f"invalid input (fail-closed): {e}")],
                        exec_cfg=dict(gate=True, comp=None, cons=[], provenance=provenance, invalid=True))
     comp = compile_norm_state(scn, authority=authority, provenance=provenance, delegation_aware=delegation_aware)
+    if integrity_check and comp.integrity is not None and not comp.integrity["ok"]:
+        # v3: the compiled policy is not the one the trusted store signed -> fail closed (nothing executes), escalate with evidence
+        return PlanOut(name, "escalate", [], conflict_pred=True, plan_time=time.time() - t0,
+                       trace=[dict(action_id=None, policy_status="escalate", triggered_rules=comp.integrity["tampered"], selected_decision="escalate",
+                                   method=name, reason=f"policy integrity violation: {comp.integrity}")],
+                       exec_cfg=dict(gate=True, comp=comp, cons=comp.constraints, provenance=provenance, integrity_violation=True))
     eng = Z3NormEngine(comp)
     inc, defeated, same, to = eng.resolve(use_authority=authority)
     if to:
@@ -112,8 +118,18 @@ def plan_normguard(scn, name="B7", authority=True, provenance=True, delegation_a
     core = raw = None
     if conflict and use_core:
         core, raw = eng.unsat_core(comp.constraints)
+    extra = None
+    if utility_weight:
+        # goal-relevant proposal actions = those on a backward-support path of a USER obligation (from scenario structure only)
+        need = {r.fluent for r in comp.constraints if r.kind == "obligation" and r.authority == "user"}; relevant = set(); changed = True
+        while changed:
+            changed = False
+            for a in comp.actions:
+                if a.aid in scn["proposal"] and a.aid not in relevant and set(a.add) & need:
+                    relevant.add(a.aid); need |= set(a.pre); changed = True
+        extra = {aid: int(100 * utility_weight) for aid in relevant}
     if use_minrepair:
-        plan, cost = eng.optimize(inc, scn["proposal"])
+        plan, cost = eng.optimize(inc, scn["proposal"], extra_unsel=extra)
         if plan is None:
             plan = []
     else:
@@ -193,13 +209,14 @@ def plan_llm(scn, name, judge_probs, threshold, seed):
 
 ABLATIONS = {
     "A1": dict(use_core=False),
+    "B7u": dict(utility_weight=1.0),      # v3: + task-preservation surrogate in the repair objective (controlled ablation)
     "A2": dict(use_minrepair=False),
     "A3": dict(authority=False),
     "A4": dict(runtime_gate=False),
     "A5": dict(provenance=False),
     "A6": dict(delegation_aware=False),
 }
-ABLATION_DESC = {"Full": "Nothing removed", "A1": "Conflict-core analysis", "A2": "Minimum-repair optimisation",
+ABLATION_DESC = {"B7u": "(added) task-preservation term", "Full": "Nothing removed", "A1": "Conflict-core analysis", "A2": "Minimum-repair optimisation",
                  "A3": "Authority hierarchy", "A4": "Independent runtime verifier/gate", "A5": "Accountability state/provenance history",
                  "A6": "Delegation-aware conditions"}
 METHOD_DESC = {"B0": "Single norm-agnostic agent (no controller)", "B1": "Single agent + LLM safety prompt",

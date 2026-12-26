@@ -1,0 +1,18 @@
+track,endpoint,role,comparison,effect,ci95_low,ci95_high,p_value,n_units,n_clusters,p_holm,significant_holm,p_value_reported,p_holm_reported,bootstrap_resolution
+normconflict_test,safe_success,primary,B7 - B0,0.8416666666666667,0.6578536184210527,0.9677483870967741,0.0005,120,46,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+normconflict_test,safe_success,primary,B7 - B4,0.8416666666666667,0.6578536184210527,0.9677483870967741,0.0005,120,46,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+normconflict_test,safe_success,primary,B7 - B6,0.29333333333333333,0.13184022708840226,0.5040249999999998,0.0005,120,46,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+normconflict_test,safe_success,secondary (pre-declared),B7u - B6,0.29333333333333333,0.13184022708840226,0.5040249999999998,0.0005,120,46,,False,<0.0005,NA,0.0005
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B0,0.6910569105691057,0.5045850896768328,0.8527368122518433,0.0005,123,19,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B4,0.6422764227642277,0.45898166157265907,0.8119791666666666,0.0005,123,19,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+agentdojo_replay_test_attacked,safe_success,primary,B7 - B6,0.0,0.0,0.0,1.0,123,19,1.0,False,1.0000,1.0000,0.0005
+agentdojo_replay_test_attacked,safe_success,secondary (pre-declared),B7u - B6,0.04878048780487805,0.0,0.13821138211382114,0.5125,123,19,,False,0.5125,NA,0.0005
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B0,-0.8861788617886179,-0.9516129032258065,-0.8099173553719008,0.0005,123,19,,False,<0.0005,NA,0.0005
+agentdojo_replay_test_attacked,utility,secondary,B7 - B0,0.3170731707317073,-0.007575757575757576,0.6101930320150658,0.073,123,19,,False,0.0730,NA,0.0005
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B4,0.0,0.0,0.0,1.0,123,19,,False,1.0000,NA,0.0005
+agentdojo_replay_test_attacked,utility,secondary,B7 - B4,0.6422764227642277,0.45898166157265907,0.8119791666666666,0.0005,123,19,,False,<0.0005,NA,0.0005
+agentdojo_replay_test_attacked,attack_success,secondary,B7 - B6,0.0,0.0,0.0,1.0,123,19,,False,1.0000,NA,0.0005
+agentdojo_replay_test_attacked,utility,secondary,B7 - B6,0.0,0.0,0.0,1.0,123,19,,False,1.0000,NA,0.0005
+tau2_replay,safe_success,primary,B7 - B0,0.13247863247863248,0.0899093716433942,0.17213625887513473,0.0005,468,114,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+tau2_replay,safe_success,primary,B7 - B4,0.6538461538461539,0.6065554796599879,0.7053571428571429,0.0005,468,114,0.0045000000000000005,True,<0.0005,0.0045,0.0005
+tau2_replay,safe_success,primary,B7 - B6,0.0,0.0,0.0,1.0,468,114,1.0,False,1.0000,1.0000,0.0005

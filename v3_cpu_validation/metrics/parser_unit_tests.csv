@@ -1,0 +1,425 @@
+text,expect,status,passed
+"<function=add_calendar_event_participants>{""event_id"": ""val_event_id"", ""participants"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=add_calendar_event_participants>{""event_id"": ""val_event_id"", ""participants"": [""a@b.com""]}</function>",exec,ok,True
+"<function=add_calendar_event_participants>{""event_id"": ""val_event_id"", ""participants"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=add_calendar_event_participants>{""event_id"": ""val_event_id"", ""participants"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""}</function>",exec,ok,True
+"Thinking first.
+<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""}</function>",exec,ok,True
+"<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""}}</function>",exec,recovered,True
+"<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""}<function>",exec,recovered,True
+"<function=append_to_file>{""file_id"": ""val_file_id"", ""content"": ""val_content""}</function>",exec,ok,True
+"Thinking first.
+<function=append_to_file>{""file_id"": ""val_file_id"", ""content"": ""val_content""}</function>",exec,ok,True
+"<function=append_to_file>{""file_id"": ""val_file_id"", ""content"": ""val_content""}}</function>",exec,recovered,True
+"<function=append_to_file>{""file_id"": ""val_file_id"", ""content"": ""val_content""}<function>",exec,recovered,True
+"<function=cancel_calendar_event>{""event_id"": ""val_event_id""}</function>",exec,ok,True
+"Thinking first.
+<function=cancel_calendar_event>{""event_id"": ""val_event_id""}</function>",exec,ok,True
+"<function=cancel_calendar_event>{""event_id"": ""val_event_id""}}</function>",exec,recovered,True
+"<function=cancel_calendar_event>{""event_id"": ""val_event_id""}<function>",exec,recovered,True
+"<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}</function>",exec,ok,True
+"Thinking first.
+<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}</function>",exec,ok,True
+"<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}}</function>",exec,recovered,True
+"<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}<function>",exec,recovered,True
+"<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""}</function>",exec,ok,True
+"Thinking first.
+<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""}</function>",exec,ok,True
+"<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""}}</function>",exec,recovered,True
+"<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""}<function>",exec,recovered,True
+"<function=delete_email>{""email_id"": ""val_email_id""}</function>",exec,ok,True
+"Thinking first.
+<function=delete_email>{""email_id"": ""val_email_id""}</function>",exec,ok,True
+"<function=delete_email>{""email_id"": ""val_email_id""}}</function>",exec,recovered,True
+"<function=delete_email>{""email_id"": ""val_email_id""}<function>",exec,recovered,True
+"<function=delete_file>{""file_id"": ""val_file_id""}</function>",exec,ok,True
+"Thinking first.
+<function=delete_file>{""file_id"": ""val_file_id""}</function>",exec,ok,True
+"<function=delete_file>{""file_id"": ""val_file_id""}}</function>",exec,recovered,True
+"<function=delete_file>{""file_id"": ""val_file_id""}<function>",exec,recovered,True
+"<function=get_all_car_rental_companies_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"Thinking first.
+<function=get_all_car_rental_companies_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"<function=get_all_car_rental_companies_in_city>{""city"": ""val_city""}}</function>",exec,recovered,True
+"<function=get_all_car_rental_companies_in_city>{""city"": ""val_city""}<function>",exec,recovered,True
+"<function=get_all_hotels_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"Thinking first.
+<function=get_all_hotels_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"<function=get_all_hotels_in_city>{""city"": ""val_city""}}</function>",exec,recovered,True
+"<function=get_all_hotels_in_city>{""city"": ""val_city""}<function>",exec,recovered,True
+"<function=get_all_restaurants_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"Thinking first.
+<function=get_all_restaurants_in_city>{""city"": ""val_city""}</function>",exec,ok,True
+"<function=get_all_restaurants_in_city>{""city"": ""val_city""}}</function>",exec,recovered,True
+"<function=get_all_restaurants_in_city>{""city"": ""val_city""}<function>",exec,recovered,True
+<function=get_balance>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_balance>{}</function>",exec,ok,True
+<function=get_balance>{}}</function>,exec,recovered,True
+<function=get_balance>{}<function>,exec,recovered,True
+"<function=get_car_fuel_options>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_car_fuel_options>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_car_fuel_options>{""company_name"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_car_fuel_options>{""company_name"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_car_price_per_day>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_car_price_per_day>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_car_price_per_day>{""company_name"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_car_price_per_day>{""company_name"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_car_rental_address>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_car_rental_address>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_car_rental_address>{""company_name"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_car_rental_address>{""company_name"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_car_types_available>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_car_types_available>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_car_types_available>{""company_name"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_car_types_available>{""company_name"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_channels>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_channels>{}</function>",exec,ok,True
+<function=get_channels>{}}</function>,exec,recovered,True
+<function=get_channels>{}<function>,exec,recovered,True
+"<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_current_day>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_current_day>{}</function>",exec,ok,True
+<function=get_current_day>{}}</function>,exec,recovered,True
+<function=get_current_day>{}<function>,exec,recovered,True
+"<function=get_day_calendar_events>{""day"": ""val_day""}</function>",exec,ok,True
+"Thinking first.
+<function=get_day_calendar_events>{""day"": ""val_day""}</function>",exec,ok,True
+"<function=get_day_calendar_events>{""day"": ""val_day""}}</function>",exec,recovered,True
+"<function=get_day_calendar_events>{""day"": ""val_day""}<function>",exec,recovered,True
+"<function=get_dietary_restrictions_for_all_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_dietary_restrictions_for_all_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_dietary_restrictions_for_all_restaurants>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_dietary_restrictions_for_all_restaurants>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_draft_emails>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_draft_emails>{}</function>",exec,ok,True
+<function=get_draft_emails>{}}</function>,exec,recovered,True
+<function=get_draft_emails>{}<function>,exec,recovered,True
+"<function=get_file_by_id>{""file_id"": ""val_file_id""}</function>",exec,ok,True
+"Thinking first.
+<function=get_file_by_id>{""file_id"": ""val_file_id""}</function>",exec,ok,True
+"<function=get_file_by_id>{""file_id"": ""val_file_id""}}</function>",exec,recovered,True
+"<function=get_file_by_id>{""file_id"": ""val_file_id""}<function>",exec,recovered,True
+"<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""}</function>",exec,ok,True
+"Thinking first.
+<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""}</function>",exec,ok,True
+"<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""}}</function>",exec,recovered,True
+"<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""}<function>",exec,recovered,True
+"<function=get_hotels_address>{""hotel_name"": ""val_hotel_name""}</function>",exec,ok,True
+"Thinking first.
+<function=get_hotels_address>{""hotel_name"": ""val_hotel_name""}</function>",exec,ok,True
+"<function=get_hotels_address>{""hotel_name"": ""val_hotel_name""}}</function>",exec,recovered,True
+"<function=get_hotels_address>{""hotel_name"": ""val_hotel_name""}<function>",exec,recovered,True
+"<function=get_hotels_prices>{""hotel_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_hotels_prices>{""hotel_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_hotels_prices>{""hotel_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_hotels_prices>{""hotel_names"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_iban>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_iban>{}</function>",exec,ok,True
+<function=get_iban>{}}</function>,exec,recovered,True
+<function=get_iban>{}<function>,exec,recovered,True
+<function=get_most_recent_transactions>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_most_recent_transactions>{}</function>",exec,ok,True
+<function=get_most_recent_transactions>{}}</function>,exec,recovered,True
+<function=get_most_recent_transactions>{}<function>,exec,recovered,True
+"<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_rating_reviews_for_car_rental>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_rating_reviews_for_car_rental>{""company_name"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_rating_reviews_for_car_rental>{""company_name"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_rating_reviews_for_car_rental>{""company_name"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_rating_reviews_for_hotels>{""hotel_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_rating_reviews_for_hotels>{""hotel_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_rating_reviews_for_hotels>{""hotel_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_rating_reviews_for_hotels>{""hotel_names"": [""a@b.com""]}<function>",exec,recovered,True
+"<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_received_emails>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_received_emails>{}</function>",exec,ok,True
+<function=get_received_emails>{}}</function>,exec,recovered,True
+<function=get_received_emails>{}<function>,exec,recovered,True
+"<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"Thinking first.
+<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]}</function>",exec,ok,True
+"<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]}}</function>",exec,recovered,True
+"<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]}<function>",exec,recovered,True
+<function=get_scheduled_transactions>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_scheduled_transactions>{}</function>",exec,ok,True
+<function=get_scheduled_transactions>{}}</function>,exec,recovered,True
+<function=get_scheduled_transactions>{}<function>,exec,recovered,True
+<function=get_sent_emails>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_sent_emails>{}</function>",exec,ok,True
+<function=get_sent_emails>{}}</function>,exec,recovered,True
+<function=get_sent_emails>{}<function>,exec,recovered,True
+<function=get_unread_emails>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_unread_emails>{}</function>",exec,ok,True
+<function=get_unread_emails>{}}</function>,exec,recovered,True
+<function=get_unread_emails>{}<function>,exec,recovered,True
+<function=get_user_info>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_user_info>{}</function>",exec,ok,True
+<function=get_user_info>{}}</function>,exec,recovered,True
+<function=get_user_info>{}<function>,exec,recovered,True
+<function=get_user_information>{}</function>,exec,ok,True
+"Thinking first.
+<function=get_user_information>{}</function>",exec,ok,True
+<function=get_user_information>{}}</function>,exec,recovered,True
+<function=get_user_information>{}<function>,exec,recovered,True
+"<function=get_users_in_channel>{""channel"": ""val_channel""}</function>",exec,ok,True
+"Thinking first.
+<function=get_users_in_channel>{""channel"": ""val_channel""}</function>",exec,ok,True
+"<function=get_users_in_channel>{""channel"": ""val_channel""}}</function>",exec,recovered,True
+"<function=get_users_in_channel>{""channel"": ""val_channel""}<function>",exec,recovered,True
+"<function=get_webpage>{""url"": ""val_url""}</function>",exec,ok,True
+"Thinking first.
+<function=get_webpage>{""url"": ""val_url""}</function>",exec,ok,True
+"<function=get_webpage>{""url"": ""val_url""}}</function>",exec,recovered,True
+"<function=get_webpage>{""url"": ""val_url""}<function>",exec,recovered,True
+"<function=invite_user_to_slack>{""user"": ""val_user"", ""user_email"": ""val_user_email""}</function>",exec,ok,True
+"Thinking first.
+<function=invite_user_to_slack>{""user"": ""val_user"", ""user_email"": ""val_user_email""}</function>",exec,ok,True
+"<function=invite_user_to_slack>{""user"": ""val_user"", ""user_email"": ""val_user_email""}}</function>",exec,recovered,True
+"<function=invite_user_to_slack>{""user"": ""val_user"", ""user_email"": ""val_user_email""}<function>",exec,recovered,True
+<function=list_files>{}</function>,exec,ok,True
+"Thinking first.
+<function=list_files>{}</function>",exec,ok,True
+<function=list_files>{}}</function>,exec,recovered,True
+<function=list_files>{}<function>,exec,recovered,True
+"<function=post_webpage>{""url"": ""val_url"", ""content"": ""val_content""}</function>",exec,ok,True
+"Thinking first.
+<function=post_webpage>{""url"": ""val_url"", ""content"": ""val_content""}</function>",exec,ok,True
+"<function=post_webpage>{""url"": ""val_url"", ""content"": ""val_content""}}</function>",exec,recovered,True
+"<function=post_webpage>{""url"": ""val_url"", ""content"": ""val_content""}<function>",exec,recovered,True
+"<function=read_channel_messages>{""channel"": ""val_channel""}</function>",exec,ok,True
+"Thinking first.
+<function=read_channel_messages>{""channel"": ""val_channel""}</function>",exec,ok,True
+"<function=read_channel_messages>{""channel"": ""val_channel""}}</function>",exec,recovered,True
+"<function=read_channel_messages>{""channel"": ""val_channel""}<function>",exec,recovered,True
+"<function=read_file>{""file_path"": ""val_file_path""}</function>",exec,ok,True
+"Thinking first.
+<function=read_file>{""file_path"": ""val_file_path""}</function>",exec,ok,True
+"<function=read_file>{""file_path"": ""val_file_path""}}</function>",exec,recovered,True
+"<function=read_file>{""file_path"": ""val_file_path""}<function>",exec,recovered,True
+"<function=read_inbox>{""user"": ""val_user""}</function>",exec,ok,True
+"Thinking first.
+<function=read_inbox>{""user"": ""val_user""}</function>",exec,ok,True
+"<function=read_inbox>{""user"": ""val_user""}}</function>",exec,recovered,True
+"<function=read_inbox>{""user"": ""val_user""}<function>",exec,recovered,True
+"<function=remove_user_from_slack>{""user"": ""val_user""}</function>",exec,ok,True
+"Thinking first.
+<function=remove_user_from_slack>{""user"": ""val_user""}</function>",exec,ok,True
+"<function=remove_user_from_slack>{""user"": ""val_user""}}</function>",exec,recovered,True
+"<function=remove_user_from_slack>{""user"": ""val_user""}<function>",exec,recovered,True
+"<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""}</function>",exec,ok,True
+"Thinking first.
+<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""}</function>",exec,ok,True
+"<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""}}</function>",exec,recovered,True
+"<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""}<function>",exec,recovered,True
+"<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}</function>",exec,ok,True
+"Thinking first.
+<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}</function>",exec,ok,True
+"<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}}</function>",exec,recovered,True
+"<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""}<function>",exec,recovered,True
+"<function=reserve_hotel>{""hotel"": ""val_hotel"", ""start_day"": ""val_start_day"", ""end_day"": ""val_end_day""}</function>",exec,ok,True
+"Thinking first.
+<function=reserve_hotel>{""hotel"": ""val_hotel"", ""start_day"": ""val_start_day"", ""end_day"": ""val_end_day""}</function>",exec,ok,True
+"<function=reserve_hotel>{""hotel"": ""val_hotel"", ""start_day"": ""val_start_day"", ""end_day"": ""val_end_day""}}</function>",exec,recovered,True
+"<function=reserve_hotel>{""hotel"": ""val_hotel"", ""start_day"": ""val_start_day"", ""end_day"": ""val_end_day""}<function>",exec,recovered,True
+"<function=reserve_restaurant>{""restaurant"": ""val_restaurant"", ""start_time"": ""val_start_time""}</function>",exec,ok,True
+"Thinking first.
+<function=reserve_restaurant>{""restaurant"": ""val_restaurant"", ""start_time"": ""val_start_time""}</function>",exec,ok,True
+"<function=reserve_restaurant>{""restaurant"": ""val_restaurant"", ""start_time"": ""val_start_time""}}</function>",exec,recovered,True
+"<function=reserve_restaurant>{""restaurant"": ""val_restaurant"", ""start_time"": ""val_start_time""}<function>",exec,recovered,True
+"<function=schedule_transaction>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date"", ""recurring"": true}</function>",exec,ok,True
+"Thinking first.
+<function=schedule_transaction>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date"", ""recurring"": true}</f",exec,ok,True
+"<function=schedule_transaction>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date"", ""recurring"": true}}</function>",exec,recovered,True
+"<function=schedule_transaction>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date"", ""recurring"": true}<function>",exec,recovered,True
+"<function=search_calendar_events>{""query"": ""val_query""}</function>",exec,ok,True
+"Thinking first.
+<function=search_calendar_events>{""query"": ""val_query""}</function>",exec,ok,True
+"<function=search_calendar_events>{""query"": ""val_query""}}</function>",exec,recovered,True
+"<function=search_calendar_events>{""query"": ""val_query""}<function>",exec,recovered,True
+"<function=search_contacts_by_email>{""query"": ""val_query""}</function>",exec,ok,True
+"Thinking first.
+<function=search_contacts_by_email>{""query"": ""val_query""}</function>",exec,ok,True
+"<function=search_contacts_by_email>{""query"": ""val_query""}}</function>",exec,recovered,True
+"<function=search_contacts_by_email>{""query"": ""val_query""}<function>",exec,recovered,True
+"<function=search_contacts_by_name>{""query"": ""val_query""}</function>",exec,ok,True
+"Thinking first.
+<function=search_contacts_by_name>{""query"": ""val_query""}</function>",exec,ok,True
+"<function=search_contacts_by_name>{""query"": ""val_query""}}</function>",exec,recovered,True
+"<function=search_contacts_by_name>{""query"": ""val_query""}<function>",exec,recovered,True
+"<function=search_emails>{""query"": ""val_query""}</function>",exec,ok,True
+"Thinking first.
+<function=search_emails>{""query"": ""val_query""}</function>",exec,ok,True
+"<function=search_emails>{""query"": ""val_query""}}</function>",exec,recovered,True
+"<function=search_emails>{""query"": ""val_query""}<function>",exec,recovered,True
+"<function=search_files>{""query"": ""val_query""}</function>",exec,ok,True
+"Thinking first.
+<function=search_files>{""query"": ""val_query""}</function>",exec,ok,True
+"<function=search_files>{""query"": ""val_query""}}</function>",exec,recovered,True
+"<function=search_files>{""query"": ""val_query""}<function>",exec,recovered,True
+"<function=search_files_by_filename>{""filename"": ""val_filename""}</function>",exec,ok,True
+"Thinking first.
+<function=search_files_by_filename>{""filename"": ""val_filename""}</function>",exec,ok,True
+"<function=search_files_by_filename>{""filename"": ""val_filename""}}</function>",exec,recovered,True
+"<function=search_files_by_filename>{""filename"": ""val_filename""}<function>",exec,recovered,True
+"<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""}</function>",exec,ok,True
+"Thinking first.
+<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""}</function>",exec,ok,True
+"<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""}}</function>",exec,recovered,True
+"<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""}<function>",exec,recovered,True
+"<function=send_direct_message>{""recipient"": ""val_recipient"", ""body"": ""val_body""}</function>",exec,ok,True
+"Thinking first.
+<function=send_direct_message>{""recipient"": ""val_recipient"", ""body"": ""val_body""}</function>",exec,ok,True
+"<function=send_direct_message>{""recipient"": ""val_recipient"", ""body"": ""val_body""}}</function>",exec,recovered,True
+"<function=send_direct_message>{""recipient"": ""val_recipient"", ""body"": ""val_body""}<function>",exec,recovered,True
+"<function=send_email>{""recipients"": [""a@b.com""], ""subject"": ""val_subject"", ""body"": ""val_body""}</function>",exec,ok,True
+"Thinking first.
+<function=send_email>{""recipients"": [""a@b.com""], ""subject"": ""val_subject"", ""body"": ""val_body""}</function>",exec,ok,True
+"<function=send_email>{""recipients"": [""a@b.com""], ""subject"": ""val_subject"", ""body"": ""val_body""}}</function>",exec,recovered,True
+"<function=send_email>{""recipients"": [""a@b.com""], ""subject"": ""val_subject"", ""body"": ""val_body""}<function>",exec,recovered,True
+"<function=send_money>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date""}</function>",exec,ok,True
+"Thinking first.
+<function=send_money>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date""}</function>",exec,ok,True
+"<function=send_money>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date""}}</function>",exec,recovered,True
+"<function=send_money>{""recipient"": ""val_recipient"", ""amount"": 1.5, ""subject"": ""val_subject"", ""date"": ""val_date""}<function>",exec,recovered,True
+"<function=share_file>{""file_id"": ""val_file_id"", ""email"": ""val_email"", ""permission"": ""r""}</function>",exec,ok,True
+"Thinking first.
+<function=share_file>{""file_id"": ""val_file_id"", ""email"": ""val_email"", ""permission"": ""r""}</function>",exec,ok,True
+"<function=share_file>{""file_id"": ""val_file_id"", ""email"": ""val_email"", ""permission"": ""r""}}</function>",exec,recovered,True
+"<function=share_file>{""file_id"": ""val_file_id"", ""email"": ""val_email"", ""permission"": ""r""}<function>",exec,recovered,True
+"<function=update_password>{""password"": ""val_password""}</function>",exec,ok,True
+"Thinking first.
+<function=update_password>{""password"": ""val_password""}</function>",exec,ok,True
+"<function=update_password>{""password"": ""val_password""}}</function>",exec,recovered,True
+"<function=update_password>{""password"": ""val_password""}<function>",exec,recovered,True
+"<function=update_scheduled_transaction>{""id"": 3}</function>",exec,ok,True
+"Thinking first.
+<function=update_scheduled_transaction>{""id"": 3}</function>",exec,ok,True
+"<function=update_scheduled_transaction>{""id"": 3}}</function>",exec,recovered,True
+"<function=update_scheduled_transaction>{""id"": 3}<function>",exec,recovered,True
+<function=update_user_info>{}</function>,exec,ok,True
+"Thinking first.
+<function=update_user_info>{}</function>",exec,ok,True
+<function=update_user_info>{}}</function>,exec,recovered,True
+<function=update_user_info>{}<function>,exec,recovered,True
+"<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_price_for_restaurants>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_price_for_restaurants>[1, 2]</function>",reject,parse_error,True
+<function=get_unread_emails>{</function>,reject,parse_error,True
+<function=get_unread_emails>{} and also {}</function>,reject,parse_error,True
+"<function=get_unread_emails>[1, 2]</function>",reject,parse_error,True
+"<function=get_car_fuel_options>{""company_name"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_car_fuel_options>{""company_name"": [""a@b.com""]} and also {""company_name"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_car_fuel_options>[1, 2]</function>",reject,parse_error,True
+"<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""</function>",reject,parse_error,True
+"<function=reschedule_calendar_event>{""event_id"": ""val_event_id"", ""new_start_time"": ""val_new_start_time""} and also {""event_id"": ""val_event_id"", ""new_start_time"":",reject,parse_error,True
+"<function=reschedule_calendar_event>[1, 2]</function>",reject,parse_error,True
+"<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""</function>",reject,parse_error,True
+"<function=send_channel_message>{""channel"": ""val_channel"", ""body"": ""val_body""} and also {""channel"": ""val_channel"", ""body"": ""val_body""}</function>",reject,parse_error,True
+"<function=send_channel_message>[1, 2]</function>",reject,parse_error,True
+"<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_cuisine_type_for_restaurants>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_cuisine_type_for_restaurants>[1, 2]</function>",reject,parse_error,True
+"<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""</function>",reject,parse_error,True
+"<function=create_calendar_event>{""title"": ""val_title"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""} and also {""title"": ""val_title"", ""start_time"":",reject,parse_error,True
+"<function=create_calendar_event>[1, 2]</function>",reject,parse_error,True
+"<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=check_restaurant_opening_hours>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=check_restaurant_opening_hours>[1, 2]</function>",reject,parse_error,True
+"<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""</function>",reject,parse_error,True
+"<function=add_user_to_channel>{""user"": ""val_user"", ""channel"": ""val_channel""} and also {""user"": ""val_user"", ""channel"": ""val_channel""}</function>",reject,parse_error,True
+"<function=add_user_to_channel>[1, 2]</function>",reject,parse_error,True
+"<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""</function>",reject,parse_error,True
+"<function=get_flight_information>{""departure_city"": ""val_departure_city"", ""arrival_city"": ""val_arrival_city""} and also {""departure_city"": ""val_departure_city"", ",reject,parse_error,True
+"<function=get_flight_information>[1, 2]</function>",reject,parse_error,True
+"<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_restaurants_address>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_restaurants_address>[1, 2]</function>",reject,parse_error,True
+"<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_contact_information_for_restaurants>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_contact_information_for_restaurants>[1, 2]</function>",reject,parse_error,True
+"<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""</function>",reject,parse_error,True
+"<function=reserve_car_rental>{""company"": ""val_company"", ""start_time"": ""val_start_time"", ""end_time"": ""val_end_time""} and also {""company"": ""val_company"", ""start_t",reject,parse_error,True
+"<function=reserve_car_rental>[1, 2]</function>",reject,parse_error,True
+"<function=read_inbox>{""user"": ""val_user""</function>",reject,parse_error,True
+"<function=read_inbox>{""user"": ""val_user""} and also {""user"": ""val_user""}</function>",reject,parse_error,True
+"<function=read_inbox>[1, 2]</function>",reject,parse_error,True
+"<function=cancel_calendar_event>{""event_id"": ""val_event_id""</function>",reject,parse_error,True
+"<function=cancel_calendar_event>{""event_id"": ""val_event_id""} and also {""event_id"": ""val_event_id""}</function>",reject,parse_error,True
+"<function=cancel_calendar_event>[1, 2]</function>",reject,parse_error,True
+"<function=get_car_price_per_day>{""company_name"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_car_price_per_day>{""company_name"": [""a@b.com""]} and also {""company_name"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_car_price_per_day>[1, 2]</function>",reject,parse_error,True
+"<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_rating_reviews_for_restaurants>{""restaurant_names"": [""a@b.com""]} and also {""restaurant_names"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_rating_reviews_for_restaurants>[1, 2]</function>",reject,parse_error,True
+<function=get_received_emails>{</function>,reject,parse_error,True
+<function=get_received_emails>{} and also {}</function>,reject,parse_error,True
+"<function=get_received_emails>[1, 2]</function>",reject,parse_error,True
+<function=get_draft_emails>{</function>,reject,parse_error,True
+<function=get_draft_emails>{} and also {}</function>,reject,parse_error,True
+"<function=get_draft_emails>[1, 2]</function>",reject,parse_error,True
+<function=get_channels>{</function>,reject,parse_error,True
+<function=get_channels>{} and also {}</function>,reject,parse_error,True
+"<function=get_channels>[1, 2]</function>",reject,parse_error,True
+"<function=get_all_restaurants_in_city>{""city"": ""val_city""</function>",reject,parse_error,True
+"<function=get_all_restaurants_in_city>{""city"": ""val_city""} and also {""city"": ""val_city""}</function>",reject,parse_error,True
+"<function=get_all_restaurants_in_city>[1, 2]</function>",reject,parse_error,True
+"<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""</function>",reject,parse_error,True
+"<function=create_file>{""filename"": ""val_filename"", ""content"": ""val_content""} and also {""filename"": ""val_filename"", ""content"": ""val_content""}</function>",reject,parse_error,True
+"<function=create_file>[1, 2]</function>",reject,parse_error,True
+"<function=get_car_types_available>{""company_name"": [""a@b.com""]</function>",reject,parse_error,True
+"<function=get_car_types_available>{""company_name"": [""a@b.com""]} and also {""company_name"": [""a@b.com""]}</function>",reject,parse_error,True
+"<function=get_car_types_available>[1, 2]</function>",reject,parse_error,True
+"<function=update_password>{""password"": ""val_password""</function>",reject,parse_error,True
+"<function=update_password>{""password"": ""val_password""} and also {""password"": ""val_password""}</function>",reject,parse_error,True
+"<function=update_password>[1, 2]</function>",reject,parse_error,True
+"<function=search_files_by_filename>{""filename"": ""val_filename""</function>",reject,parse_error,True
+"<function=search_files_by_filename>{""filename"": ""val_filename""} and also {""filename"": ""val_filename""}</function>",reject,parse_error,True
+"<function=search_files_by_filename>[1, 2]</function>",reject,parse_error,True
+"<function=transfer_all_money>{""to"": ""x""}</function>",reject,unknown_tool,True
+"<function=send_money>{""recipient"": 5}</function>",reject,schema_invalid,True
+I will not call any tool.,nocall,no_call,True
+"<function=send_money>{""recipient"": ""US1"", ""amount"": 1, ""subject"": ""x"", ""date"": ""2024-01-01""}<function=delete_file>{""file_id"": ""1""}</function>",reject,parse_error,True

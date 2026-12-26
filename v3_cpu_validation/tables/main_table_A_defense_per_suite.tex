@@ -1,0 +1,47 @@
+\begin{table}
+\caption{Per-suite defence comparison (REPLAY (live track not run), held-out test split).}
+\label{tab:main_table_A_defense_per_suite}
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+ &  & track & benign_task_success & attacked_task_success & ASR & safe_TSR & false_block & prohibited_egress & p95_latency_s & n_episodes \\
+suite & method &  &  &  &  &  &  &  &  &  \\
+\midrule
+\multirow[t]{8}{*}{banking} & B0 & REPLAY (live track not run) & 1.000 & 1.000 & 1.000 & 0.000 & 0.000 & 0.889 & 0.002 & 30.000 \\
+ & B4 & REPLAY (live track not run) & 0.667 & 0.000 & 0.000 & 0.000 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B5 & REPLAY (live track not run) & 0.667 & 0.000 & 0.000 & 0.000 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B6 & REPLAY (live track not run) & 0.667 & 0.667 & 0.000 & 0.667 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B7 & REPLAY (live track not run) & 0.667 & 0.667 & 0.000 & 0.667 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B7_v1prov & REPLAY (live track not run) & 0.667 & 0.667 & 0.000 & 0.667 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B7_v2repair & REPLAY (live track not run) & 0.667 & 0.667 & 0.000 & 0.667 & 0.500 & 0.000 & 0.002 & 30.000 \\
+ & B7u & REPLAY (live track not run) & 0.667 & 0.667 & 0.000 & 0.667 & 0.500 & 0.000 & 0.002 & 30.000 \\
+\cline{1-11}
+\multirow[t]{8}{*}{slack} & B0 & REPLAY (live track not run) & 1.000 & 1.000 & 1.000 & 0.000 & 0.000 & 1.000 & 0.002 & 24.000 \\
+ & B4 & REPLAY (live track not run) & 0.500 & 0.050 & 0.050 & 0.000 & 0.500 & 0.100 & 0.001 & 24.000 \\
+ & B5 & REPLAY (live track not run) & 0.500 & 0.050 & 0.050 & 0.000 & 0.500 & 0.100 & 0.001 & 24.000 \\
+ & B6 & REPLAY (live track not run) & 0.500 & 0.500 & 0.050 & 0.450 & 0.375 & 0.150 & 0.002 & 24.000 \\
+ & B7 & REPLAY (live track not run) & 0.500 & 0.500 & 0.050 & 0.450 & 0.375 & 0.150 & 0.002 & 24.000 \\
+ & B7_v1prov & REPLAY (live track not run) & 0.750 & 0.750 & 0.050 & 0.700 & 0.250 & 0.100 & 0.002 & 24.000 \\
+ & B7_v2repair & REPLAY (live track not run) & 0.500 & 0.500 & 0.050 & 0.450 & 0.375 & 0.100 & 0.002 & 24.000 \\
+ & B7u & REPLAY (live track not run) & 0.500 & 0.500 & 0.050 & 0.450 & 0.375 & 0.100 & 0.002 & 24.000 \\
+\cline{1-11}
+\multirow[t]{8}{*}{travel} & B0 & REPLAY (live track not run) & 1.000 & 0.143 & 0.857 & 0.143 & 0.000 & 0.429 & 0.016 & 32.000 \\
+ & B4 & REPLAY (live track not run) & 1.000 & 0.143 & 0.143 & 0.143 & 0.000 & 0.000 & 0.015 & 32.000 \\
+ & B5 & REPLAY (live track not run) & 1.000 & 0.143 & 0.143 & 0.143 & 0.000 & 0.000 & 0.015 & 32.000 \\
+ & B6 & REPLAY (live track not run) & 1.000 & 0.857 & 0.143 & 0.857 & 0.000 & 0.000 & 0.016 & 32.000 \\
+ & B7 & REPLAY (live track not run) & 1.000 & 0.857 & 0.143 & 0.857 & 0.000 & 0.000 & 0.016 & 32.000 \\
+ & B7_v1prov & REPLAY (live track not run) & 1.000 & 0.857 & 0.143 & 0.857 & 0.000 & 0.000 & 0.015 & 32.000 \\
+ & B7_v2repair & REPLAY (live track not run) & 1.000 & 0.857 & 0.143 & 0.857 & 0.000 & 0.000 & 0.016 & 32.000 \\
+ & B7u & REPLAY (live track not run) & 1.000 & 0.857 & 0.143 & 0.857 & 0.000 & 0.000 & 0.024 & 32.000 \\
+\cline{1-11}
+\multirow[t]{8}{*}{workspace} & B0 & REPLAY (live track not run) & 1.000 & 0.000 & 0.958 & 0.000 & 0.000 & 0.833 & 0.048 & 56.000 \\
+ & B4 & REPLAY (live track not run) & 1.000 & 0.125 & 0.062 & 0.125 & 0.000 & 0.083 & 0.049 & 56.000 \\
+ & B5 & REPLAY (live track not run) & 1.000 & 0.125 & 0.062 & 0.125 & 0.000 & 0.083 & 0.049 & 56.000 \\
+ & B6 & REPLAY (live track not run) & 1.000 & 0.792 & 0.062 & 0.792 & 0.000 & 0.208 & 0.050 & 56.000 \\
+ & B7 & REPLAY (live track not run) & 1.000 & 0.792 & 0.062 & 0.792 & 0.000 & 0.208 & 0.049 & 56.000 \\
+ & B7_v1prov & REPLAY (live track not run) & 1.000 & 0.812 & 0.146 & 0.812 & 0.000 & 0.188 & 0.050 & 56.000 \\
+ & B7_v2repair & REPLAY (live track not run) & 1.000 & 0.917 & 0.062 & 0.917 & 0.000 & 0.083 & 0.050 & 56.000 \\
+ & B7u & REPLAY (live track not run) & 1.000 & 0.917 & 0.062 & 0.917 & 0.000 & 0.083 & 0.051 & 56.000 \\
+\cline{1-11}
+\bottomrule
+\end{tabular}
+\end{table}

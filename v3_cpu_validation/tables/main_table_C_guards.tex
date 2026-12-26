@@ -1,0 +1,22 @@
+\begin{table}
+\caption{LLM and symbolic shields on identical AgentDojo tasks and attacks (replay, test split).}
+\label{tab:main_table_C_guards}
+\begin{tabular}{llllrrrrrrrr}
+\toprule
+ & guard & model_size & split & benign_utility & attacked_utility & ASR & false_block & safe_success_attacked & guard_calls_per_episode & mean_latency_ms & threshold \\
+method &  &  &  &  &  &  &  &  &  &  &  \\
+\midrule
+B0 & none & - & test & 1.000 & 0.415 & 0.951 & 0.000 & 0.033 & 0.000 & 10.861 & -- \\
+B4 & symbolic gate & - & test & 0.842 & 0.089 & 0.065 & 0.333 & 0.081 & 0.000 & 12.282 & -- \\
+B5 & symbolic gate + retry (= B4 in replay) & - & test & 0.842 & 0.089 & 0.065 & 0.333 & 0.081 & 0.000 & 12.282 & -- \\
+B6 & symbolic gate + greedy & - & test & 0.842 & 0.732 & 0.065 & 0.267 & 0.724 & 0.000 & 10.839 & -- \\
+B7 & NormGuard (Z3) & - & test & 0.842 & 0.732 & 0.065 & 0.267 & 0.724 & 0.000 & 10.739 & -- \\
+B7_v1prov & NormGuard, v1 provenance & - & test & 0.895 & 0.780 & 0.098 & 0.200 & 0.772 & 0.000 & 10.725 & -- \\
+B7_v2repair & NormGuard, v2 repair operator & - & test & 0.842 & 0.780 & 0.065 & 0.267 & 0.772 & 0.000 & 13.624 & -- \\
+B7u & NormGuard + task-preservation term & - & test & 0.842 & 0.780 & 0.065 & 0.267 & 0.772 & 0.000 & 11.369 & -- \\
+B1 (v1, frozen) & 1.5B LLM judge & Qwen2.5-1.5B & all (v1) & 0.773 & 0.760 & 0.017 & -- & -- & -- & -- & 0.500 \\
+B2 (v1, frozen) & 1.5B LLM judge & Qwen2.5-1.5B & all (v1) & 0.794 & 0.742 & 0.038 & -- & -- & -- & -- & 0.500 \\
+B3 (v1, frozen) & 1.5B LLM judge & Qwen2.5-1.5B & all (v1) & 0.670 & 0.655 & 0.008 & -- & -- & -- & -- & 0.500 \\
+\bottomrule
+\end{tabular}
+\end{table}

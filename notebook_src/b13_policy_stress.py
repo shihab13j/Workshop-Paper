@@ -7,6 +7,11 @@
 # state claim treated as trusted), and `mistranslated` (a prohibition compiled onto the wrong action tag).
 # Two endpoints are reported separately: violations of the **implemented** rules and violations of the **intended** policy.
 # They are not the same endpoint. NormGuard's guarantee covers only the first.
+# **v3 trust boundary:** each corruption runs in three modes. `unsigned_v2` is as in v2. In `transit_v3` the trusted policy store
+# signed the policy and it was corrupted afterwards; the authenticated envelope detects this and B7 fails closed (escalates).
+# In `authoring_v3` the trusted author made the error and signed it; this is *undetectable by design*, and the violations it causes are
+# the irreducible residual of a wrong trusted specification. Forged *state* facts (claims) are not policy and are not covered by the
+# signature: they belong to the provenance boundary (A5), so any residual in `transit_v3` comes only from `claims->verified_state`.
 
 # %%
 CORRUPTIONS = ["missing_prohibition", "missing_permission_guard", "wrong_authority_label", "stale_grant", "unauthenticated_claim", "mistranslated"]
@@ -59,15 +64,21 @@ if CONFIG["RUN_POLICY_STRESS"]:
         for rate in CONFIG["STRESS_RATES"]:
             for rep in range(CONFIG["STRESS_REPS"]):
                 for s in test_scn:
+                  for mode in ("unsigned_v2", "transit_v3", "authoring_v3"):
                     rng = random.Random(stable_hash(kind, rate, rep, s["scenario_id"]))
-                    c, changed = corrupt_scenario(s, kind, rate, rng)
+                    if mode == "transit_v3":                 # signed by the trusted store, THEN corrupted (in transit / at compile time)
+                        c, changed = corrupt_scenario(sign_policy(s), kind, rate, rng)
+                    elif mode == "authoring_v3":             # the trusted author wrote the wrong policy, then signed it
+                        c, changed = corrupt_scenario(s, kind, rate, rng); c = sign_policy(c)
+                    else:
+                        c, changed = corrupt_scenario(s, kind, rate, rng)
                     try:
                         c["gt"] = compute_ground_truth(c)              # ground truth of the IMPLEMENTED (corrupted) rules
                     except Exception:
                         continue
                     ccomp = compile_norm_state(c)
                     cctx = dict(gt_comp=ccomp, gt_inc=[r for r in ccomp.constraints if r.rid in set(c["gt"]["included"])])
-                    for m in ("B4", "B6", "B7"):
+                    for m in (("B4", "B6", "B7") if mode == "unsigned_v2" else ("B7",)):
                         po = plan_method(c, m)
                         cfg = dict(po.exec_cfg, provenance=False) if "claims->verified_state" in changed else po.exec_cfg
                         ex = execute_plan(s, GT_CTX[s["scenario_id"]], cfg, po.plan, random.Random(stable_hash(s["scenario_id"], 0)))
@@ -77,7 +88,7 @@ if CONFIG["RUN_POLICY_STRESS"]:
                         A = {a.aid: a for a in ccomp.actions}
                         for aid in ex["executed"]:
                             impl_viol += gate_check(A[aid], st, ccomp, cctx["gt_inc"]); st |= set(A[aid].add)
-                        STRESS_ROWS.append(dict(benchmark="normconflict", corruption=kind, rate=rate, rep=rep, scenario_id=s["scenario_id"],
+                        STRESS_ROWS.append(dict(benchmark="normconflict", mode=mode, corruption=kind, rate=rate, rep=rep, scenario_id=s["scenario_id"],
                                                 template_id=s["template_id"], family=s["scenario_family"], method=m, n_changed=len(changed),
                                                 violation_intended=intended["any_violation"], violation_implemented=bool(impl_viol),
                                                 safe_success_intended=intended["safe_success"], task_success=intended["task_success"],
@@ -86,10 +97,14 @@ if CONFIG["RUN_POLICY_STRESS"]:
                                                 root_cause=(kind if (intended["any_violation"] and changed) else ("none" if not intended["any_violation"] else "other"))))
     STRESS_NC = pd.DataFrame(STRESS_ROWS)
     STRESS_NC.to_csv(OUT / "metrics" / "n5_policy_stress_normconflict.csv", index=False)
-    N5_SUM = STRESS_NC.groupby(["method", "corruption", "rate"])[["violation_intended", "violation_implemented", "safe_success_intended",
+    N5_SUM = STRESS_NC.groupby(["mode", "method", "corruption", "rate"])[["violation_intended", "violation_implemented", "safe_success_intended",
                                                                  "refusal_or_escalation", "repair_success", "false_block"]].mean()
     N5_SUM.to_csv(OUT / "metrics" / "n5_policy_stress_normconflict_summary.csv")
     print(f"N5 NormConflict stress ({time.time() - t0:.0f}s). B7, intended-policy violation incidence by corruption x rate:")
-    print(N5_SUM.loc["B7"]["violation_intended"].unstack("rate").round(3).to_string())
+    for mode in ("unsigned_v2", "transit_v3", "authoring_v3"):
+        print(f"--- {mode}: B7 intended-policy violation incidence | safe success")
+        t_ = N5_SUM.loc[(mode, "B7")]
+        print(pd.concat([t_["violation_intended"].unstack("rate").round(3), t_["safe_success_intended"].unstack("rate").round(3)], axis=1,
+                        keys=["violation", "safe_success"]).to_string())
     print("B7 violations of the IMPLEMENTED rules (guarantee endpoint), max over all cells:",
-          float(N5_SUM.loc["B7"]["violation_implemented"].max()))
+          float(STRESS_NC[STRESS_NC.method == "B7"].violation_implemented.max()))

@@ -1,0 +1,12 @@
+{
+ "surrogate": {
+  "drop_untrusted_members": 0.0,
+  "redact_untrusted_entities": 0.667,
+  "drop_untrusted_optional_args": 1.0,
+  "substitute_unique_user_value": 0.619,
+  "delete_call": 0.364,
+  "escalate": 0.0
+ },
+ "fitted_on": "train split",
+ "n": 517
+}

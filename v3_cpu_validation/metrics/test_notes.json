@@ -1,0 +1,6 @@
+{
+ "random_instances_checked": 150,
+ "deletion_MUS_larger_than_min_cardinality": 1,
+ "parser_cases": 355,
+ "parser_passed": 355
+}

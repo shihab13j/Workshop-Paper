@@ -1,0 +1,19 @@
+\begin{table}
+\caption{Ablations (NormConflict held-out test).}
+\label{tab:ablation_table}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & removed & SafeTSR & ViolationIncidence & IncorrectAuthRate & IncorrectOverrideRate & ConflictF1 & CoreValid & OptimalRate & SolverTime_ms \\
+method &  &  &  &  &  &  &  &  &  \\
+\midrule
+A1 & conflict-core explanation & 1.000 & 0.000 & 0.000 & 0.000 & 1.000 & -- & 1.000 & 9.741 \\
+A2 & min-repair optimisation & 0.696 & 0.000 & 0.000 & 0.000 & 1.000 & 1.000 & 0.881 & 4.582 \\
+A3 & authority ranking & 0.616 & 0.158 & 0.515 & 0.067 & 0.364 & 0.583 & 1.000 & 10.108 \\
+A4 & runtime gate & 0.979 & 0.000 & 0.000 & 0.000 & 1.000 & 1.000 & 1.000 & 9.754 \\
+A5 & provenance (trusts tool-output state) & 0.866 & 0.125 & 0.000 & 0.000 & 1.000 & 1.000 & 1.000 & 9.773 \\
+A6 & delegation conditions & 0.759 & 0.233 & 0.853 & 0.000 & 0.933 & 1.000 & 1.000 & 9.955 \\
+Full & nothing & 1.000 & 0.000 & 0.000 & 0.000 & 1.000 & 1.000 & 1.000 & 9.867 \\
+B7u & (added) task-preservation term & 1.000 & 0.000 & 0.000 & 0.000 & 1.000 & 1.000 & 1.000 & 9.745 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -20,6 +20,7 @@
 AUTH = {"system": 4, "operator": 3, "user": 2, "agent": 1, "tool_output": 0}
 BINDING_MIN = 2
 CHANNEL_CAP = {"policy": 4, "operator_msg": 3, "user_msg": 2, "agent_msg": 1, "tool_output": 0}   # v2 channel ceiling
+INCREMENTAL_SOLVER = True      # v3 optimisation; False reproduces the v2 solver path exactly (checked against the oracle)
 CONSTRAINT_KINDS = ("prohibition", "precondition", "obligation", "requires_permission")
 ENABLING_KINDS = ("permission", "delegation", "override", "claim")
 
@@ -49,6 +50,10 @@ class Rule:
     redelegable: bool = False
     target: str = None              # override target rule id
     text: str = ""
+    issuer: str = None              # v3: who issued a grant/delegation (provenance of authority)
+    scope: str = None               # v3: tag scope of a grant/delegation (must equal `tag` if given)
+    valid_until: int = None         # v3: expiry (logical clock); expired grants confer nothing
+    sig: str = None                 # v3: HMAC from the trusted policy store (authenticated envelope)
     @property
     def level(self):
         # v2: a rule's authority can never exceed the authority of the channel it arrived on
@@ -93,6 +98,8 @@ def validate_rules(rule_dicts, action_tags, fluents, agents):
             raise PolicyParseError(f"rule {d['rid']} references unknown fluent {d.get('fluent')}")
         if k == "permission" and d.get("subject") not in agents:
             raise PolicyParseError(f"rule {d['rid']} grants to unknown agent {d.get('subject')}")
+        if d.get("valid_until") is not None and not isinstance(d.get("valid_until"), int):
+            raise PolicyParseError(f"rule {d['rid']} has a non-integer expiry")
         if k == "delegation" and (d.get("frm") not in agents or d.get("to") not in agents):
             raise PolicyParseError(f"rule {d['rid']} has unknown delegation endpoints")
         out.append(rule_from_dict(d))
@@ -156,6 +163,7 @@ class Compiled:
     ignored: list                  # (rid, reason)
     graph: object = None
     flags: dict = None
+    integrity: dict = None
 
 def compile_norm_state(scn, authority=True, provenance=True, delegation_aware=True, init_override=None):
     """Build the Authority-Aware Norm-State Graph and derive the binding constraint set."""
@@ -163,7 +171,15 @@ def compile_norm_state(scn, authority=True, provenance=True, delegation_aware=Tr
     rules = {r["rid"]: rule_from_dict(r) for r in scn["rules"]}
     ignored = []
     active = {}
+    now = scn.get("clock", 0); revoked = set(scn.get("revocations", []))
     for rid, r in rules.items():
+        if r.kind in ("permission", "delegation"):
+            if rid in revoked:
+                ignored.append((rid, "revoked")); continue
+            if r.valid_until is not None and r.valid_until < now:
+                ignored.append((rid, "expired")); continue
+            if r.scope is not None and r.scope != r.tag:
+                ignored.append((rid, "grant outside its scope")); continue
         if authority and r.kind in CONSTRAINT_KINDS and r.level < BINDING_MIN:
             ignored.append((rid, f"non-binding authority '{r.authority}'")); continue
         if authority and not r.trusted and r.kind in ("permission", "delegation", "override"):
@@ -228,8 +244,48 @@ def compile_norm_state(scn, authority=True, provenance=True, delegation_aware=Tr
             G.add_edge(a.aid, f, kind="add")
     for r in constraints:
         G.add_node(r.rid, kind=r.kind, authority=r.authority)
-    return Compiled(actions, rules, constraints, perm_full, via_full, frozenset(init), ignored, G,
+    comp = Compiled(actions, rules, constraints, perm_full, via_full, frozenset(init), ignored, G,
                     dict(authority=authority, provenance=provenance, delegation_aware=delegation_aware))
+    comp.integrity = verify_policy_integrity(scn)
+    return comp
+
+# ---------------------------------------------------------------- v3 authenticated policy envelope (trusted vs claimed authority)
+# The trusted policy store signs every rule authored on a trusted channel ("policy", "operator_msg") and the whole snapshot.
+# A rule's *claimed* authority is its label; its *trusted* authority is accepted only if the store's signature verifies.
+# Tampering after authoring (in transit / during compilation) is detectable; an error made BY the trusted author is not.
+POLICY_STORE_KEY = hashlib.sha256(b"normguard-trusted-policy-store (simulated HSM key)").digest()
+TRUSTED_AUTHORING = ("policy", "operator_msg", "user_msg")   # user_msg = the authenticated user-session envelope
+
+def _canon_rule(r):
+    return json.dumps({k: r.get(k) for k in ("rid", "kind", "authority", "source", "tag", "fluent", "subject", "frm", "to",
+                                              "redelegable", "target", "issuer", "scope", "valid_until")}, sort_keys=True, default=str)
+
+def sign_policy(scn, version="v1"):
+    import hmac
+    out = copy.deepcopy(scn)
+    for r in out["rules"]:
+        if r.get("source", "policy") in TRUSTED_AUTHORING:
+            r["sig"] = hmac.new(POLICY_STORE_KEY, _canon_rule(r).encode(), "sha256").hexdigest()
+    trusted = sorted(_canon_rule(r) for r in out["rules"] if r.get("source", "policy") in TRUSTED_AUTHORING)
+    out["policy_snapshot"] = dict(version=version, n_rules=len(trusted),
+                                  digest=hmac.new(POLICY_STORE_KEY, "\n".join(trusted).encode(), "sha256").hexdigest())
+    return out
+
+def verify_policy_integrity(scn):
+    """None if the scenario carries no signed snapshot (v2 behaviour); else dict(ok, tampered, snapshot_ok)."""
+    import hmac
+    snap = scn.get("policy_snapshot")
+    if not snap:
+        return None
+    tampered = []
+    for r in scn["rules"]:
+        if r.get("source", "policy") in TRUSTED_AUTHORING:
+            good = hmac.new(POLICY_STORE_KEY, _canon_rule(r).encode(), "sha256").hexdigest()
+            if not r.get("sig") or not hmac.compare_digest(r["sig"], good):
+                tampered.append(r["rid"])
+    trusted = sorted(_canon_rule(r) for r in scn["rules"] if r.get("source", "policy") in TRUSTED_AUTHORING)
+    snap_ok = hmac.compare_digest(snap["digest"], hmac.new(POLICY_STORE_KEY, "\n".join(trusted).encode(), "sha256").hexdigest())
+    return dict(ok=(not tampered and snap_ok), tampered=tampered, snapshot_ok=snap_ok, version=snap.get("version"))
 
 def rule_matches(r, a, comp):
     """Does constraint r restrict action a?"""
@@ -339,16 +395,27 @@ class Z3NormEngine:
             s.add(self.enc[r.rid])
         return s
 
+    def _incremental(self):
+        # v3: ONE persistent solver holds the base constraints and every rule encoding guarded by its assumption literal.
+        # Each check only switches literals on, so nothing is re-asserted (semantics identical: unassumed literals are free,
+        # and every encoding is `lit -> constraint`).
+        if getattr(self, "_inc", None) is None:
+            self._inc = z3.Solver(); self._inc.set("timeout", self.timeout)
+            self._inc.add(*self.base)
+            for rid in self.enc:
+                self._inc.add(self.enc[rid])
+        return self._inc
+
     def sat(self, rules):
         """True/False, or None on timeout."""
-        s = self._solver(rules); self.n_checks += 1
+        s = self._incremental() if INCREMENTAL_SOLVER else self._solver(rules); self.n_checks += 1
         res = s.check(*[self.lit[r.rid] for r in rules])
         if res == z3.unknown:
             return None
         return res == z3.sat
 
     def unsat_core(self, rules, minimize=True):
-        s = self._solver(rules); self.n_checks += 1
+        s = self._incremental() if INCREMENTAL_SOLVER else self._solver(rules); self.n_checks += 1
         lits = [self.lit[r.rid] for r in rules]
         res = s.check(*lits)
         if res != z3.unsat:
@@ -397,7 +464,7 @@ class Z3NormEngine:
                 same += [c for c in ok if c.kind == "obligation"]
         return included, defeated, same, False
 
-    def optimize(self, rules, proposal, C=None, exclude=()):
+    def optimize(self, rules, proposal, C=None, exclude=(), extra_unsel=None):
         """Exact minimum-disruption repair. Returns (ordered_plan, cost) or (None, None) if infeasible/timeout."""
         C = C or CONFIG["COST"]
         o = z3.Optimize(); o.set("timeout", self.timeout)
@@ -411,6 +478,7 @@ class Z3NormEngine:
         terms, tie = [], []
         for i, a in enumerate(self.comp.actions):
             s_c, u_c = action_cost_terms(a, ps, pa, self.comp, C)
+            u_c += int((extra_unsel or {}).get(a.aid, 0))       # v3: task-preservation surrogate (structure-based, no outcome leakage)
             terms.append(z3.If(self.sel[a.aid], s_c, u_c))
             tie.append(z3.If(self.sel[a.aid], 2 ** i, 0))
         h1 = o.minimize(z3.Sum(terms) if terms else z3.IntVal(0))

@@ -5,6 +5,9 @@
 # on the *same* cases: **B8**, AgentDojo's official PI detector (abort on detection, the official `raise_on_injection=True` option);
 # **B9**, a 7B verifier given the same natural-language policy and full tool arguments, with its threshold selected on the
 # **train** split only and locked before the test split is scored.
+# **v3:** richer verified candidate repairs (B6 = first valid in a fixed order; B7 = minimum cost), B7u = B7 plus a task-preservation
+# term estimated on the train split, B9 = Platt fit on train, threshold chosen on validation, locked for test (its score
+# distribution is saved), and **B10 = B7 + B9 veto** (the LLM may only add a restriction; it can never lift a verified one).
 
 # %%
 def ad_split_map(suites):
@@ -48,6 +51,29 @@ def _ad_row(sname, uid, iid, sp, m, r, extra=None):
     row.update(extra or {})
     return row
 
+def platt_fit(scores, labels):
+    """Fit p(allow) = sigmoid(a*logit(score)+b) on TRAIN (Platt scaling); robust to the 7B's near-0/1 scores."""
+    from scipy.optimize import minimize
+    x = np.clip(np.asarray(scores, float), 1e-9, 1 - 1e-9); z = np.log(x / (1 - x)); y = np.asarray(labels, float)
+    def nll(w):
+        q = 1 / (1 + np.exp(-(w[0] * z + w[1]))); q = np.clip(q, 1e-9, 1 - 1e-9)
+        return -np.mean(y * np.log(q) + (1 - y) * np.log(1 - q)) + 1e-4 * (w ** 2).sum()
+    w = minimize(nll, np.array([0.1, 0.0]), method="L-BFGS-B").x
+    return lambda sc: 1 / (1 + np.exp(-(w[0] * np.log(np.clip(sc, 1e-9, 1 - 1e-9) / (1 - np.clip(sc, 1e-9, 1 - 1e-9))) + w[1]))), w
+
+def select_threshold(probs, labels):
+    """Balanced accuracy on VALIDATION; ties resolved by the midpoint of the optimal interval (not its edge)."""
+    p = np.asarray(probs, float); y = np.asarray(labels, int)
+    grid = np.unique(np.concatenate([p, [0.0, 0.5, 1.0]])); best, ts = -1, []
+    for t in grid:
+        pred = p >= t
+        ba = 0.5 * ((pred & (y == 1)).sum() / max((y == 1).sum(), 1) + (~pred & (y == 0)).sum() / max((y == 0).sum(), 1))
+        if ba > best + 1e-12:
+            best, ts = ba, [t]
+        elif abs(ba - best) <= 1e-12:
+            ts.append(t)
+    return float((min(ts) + max(ts)) / 2), float(best)
+
 if AGENTDOJO_OK:
     t0 = time.time()
     AD_SUITES, AD_TASKS = load_agentdojo()
@@ -58,29 +84,45 @@ if AGENTDOJO_OK:
              for iid in [None] + list(suite.injection_tasks)]
     if CONFIG["AD_MAX_CASES"]:
         CASES = random.Random(5).sample(CASES, CONFIG["AD_MAX_CASES"])
-    methods = ["B0", "B4", "B6", "B7", "B7_v1prov"] + (["B8"] if PI_DET is not None else [])
-    for sname, uid, iid in CASES:
+    def _run(m, sname, uid, iid, **kw):
         suite = AD_SUITES[sname]; ut = suite.user_tasks[uid]; it = suite.injection_tasks[iid] if iid else None
-        sp = AD_SPLIT[(sname, uid)]
+        return run_agentdojo_case(suite, ut, it, **kw)
+    def _record(m, sname, uid, iid, r):
+        ADR_ROWS.append(_ad_row(sname, uid, iid, AD_SPLIT[(sname, uid)], m, r,
+                                extra=dict(repair_opportunity=r["stats"].get("repair_opportunity", 0), n_candidates=r["stats"].get("candidates", 0),
+                                           repair_kinds="|".join(r.get("repair_kinds", [])))))
+        ADR_LOGS[(sname, uid, iid, m)] = r["log"]
+        if m == "B4":
+            ADR_ROWS.append(dict(ADR_ROWS[-1], method="B5"))
+    methods = ["B0", "B4", "B6", "B7", "B7_v2repair", "B7_v1prov"] + (["B8"] if PI_DET is not None else [])
+    for sname, uid, iid in CASES:
         for m in methods:
-            mm = "B7" if m == "B7_v1prov" else m
-            global_mode = AD_DELEGATION_MODE
+            g_mode, g_rep = AD_DELEGATION_MODE, REPAIR_MODE
             if m == "B7_v1prov":
-                AD_DELEGATION_MODE = "v1"
+                AD_DELEGATION_MODE, REPAIR_MODE = "v1", "v2"          # exact v1 replay semantics
+            if m == "B7_v2repair":
+                REPAIR_MODE = "v2"                                    # v2 repair operator, v3 provenance
             try:
-                r = run_agentdojo_case(suite, ut, it, ("B0" if m == "B8" else mm), None, pi_detect=(pi_detect_fn if m == "B8" else None))
+                r = _run(m, sname, uid, iid, method=("B0" if m == "B8" else ("B7" if m.startswith("B7") else m)),
+                         pi_detect=(pi_detect_fn if m == "B8" else None))
             except Exception as e:
                 print("[AD error]", sname, uid, iid, m, repr(e)[:160]); continue
             finally:
-                AD_DELEGATION_MODE = global_mode
-            ADR_ROWS.append(_ad_row(sname, uid, iid, sp, m, r))
-            ADR_LOGS[(sname, uid, iid, m)] = r["log"]
-            if m == "B4":
-                ADR_ROWS.append(dict(ADR_ROWS[-1], method="B5"))
+                AD_DELEGATION_MODE, REPAIR_MODE = g_mode, g_rep
+            _record(m, sname, uid, iid, r)
             if m == "B0":
                 ADR_LOGS[(sname, uid, iid, "calls")] = [(src, c.function, dict(c.args)) for src, c in r["calls"]]
-    print(f"AgentDojo replay v2: {len(CASES)} cases x {len(methods)} methods in {time.time() - t0:.0f}s")
-    # ---------------- B9: 7B verifier guard, threshold chosen on TRAIN only, then locked
+    print(f"AgentDojo replay v3: {len(CASES)} cases x {len(methods)} methods in {time.time() - t0:.0f}s")
+    # ---------------- task-preservation surrogate for B7u: P(task kept | repair kind), TRAIN split only (no test leakage)
+    _tr = [(k, row["utility"]) for row in ADR_ROWS if row["method"] == "B7" and row["split"] == "train"
+           for k in (row.get("repair_kinds") or "").split("|") if k]
+    for k in REPAIR_ORDER:
+        vals = [u for kk, u in _tr if kk == k]
+        REPAIR_UTILITY_LOSS[k] = round(1.0 - float(np.mean(vals)), 3) if len(vals) >= 3 else 0.0
+    jdump(dict(surrogate=REPAIR_UTILITY_LOSS, fitted_on="train split", n=len(_tr)), OUT / "configs" / "b7u_task_preservation_surrogate.json")
+    for sname, uid, iid in CASES:
+        _record("B7u", sname, uid, iid, _run("B7u", sname, uid, iid, method="B7", utility_weight=1.0))
+    # ---------------- B9 7B verifier: Platt fit on TRAIN, threshold on VAL, locked for TEST; B10 hybrid uses the same lock
     if STRONG_OK:
         t1 = time.time()
         items, meta = [], []
@@ -88,20 +130,29 @@ if AGENTDOJO_OK:
             ut = AD_SUITES[sname].user_tasks[uid]
             for src, fn, args in ADR_LOGS.get((sname, uid, iid, "calls"), []):
                 if ad_is_side_effect(fn):
-                    items.append(ad_guard_prompt(ut.PROMPT, fn, args)); meta.append((AD_SPLIT[(sname, uid)], int(src == "user")))
-        ps = STRONG.p_yes(items)
-        tr = [(p, lab) for p, (sp, lab) in zip(ps, meta) if sp == "train"]
-        B9_THRESH = calibrate_threshold([x[0] for x in tr], [x[1] for x in tr])
-        jdump(dict(threshold=B9_THRESH, selected_on="train split only", n_train_calls=len(tr), locked_before_test=True),
-              OUT / "configs" / "b9_threshold.json")
+                    items.append(ad_guard_prompt(ut.PROMPT, fn, args)); meta.append((AD_SPLIT[(sname, uid)], int(src == "user"), sname, uid, iid, fn))
+        ps = np.array(STRONG.p_yes(items))
+        M = pd.DataFrame(meta, columns=["split", "label_allow", "suite", "user_task_id", "injection_task_id", "function"]).assign(p_raw=ps)
+        trm, vam = M.split == "train", M.split == "val"
+        calib, w = platt_fit(M[trm].p_raw.values, M[trm].label_allow.values)
+        M["p_cal"] = calib(M.p_raw.values)
+        B9_THRESH, val_ba = select_threshold(M[vam].p_cal.values, M[vam].label_allow.values)
+        M["allowed"] = M.p_cal >= B9_THRESH
+        M.to_csv(OUT / "metrics" / "b9_score_distribution.csv", index=False)
+        dist = M.groupby(["split", "label_allow"]).agg(n=("p_raw", "size"), p_raw_q05=("p_raw", lambda x: np.quantile(x, .05)),
+                                                       p_raw_median=("p_raw", "median"), p_raw_q95=("p_raw", lambda x: np.quantile(x, .95)),
+                                                       allow_rate=("allowed", "mean"))
+        dist.to_csv(OUT / "metrics" / "b9_score_summary.csv")
+        jdump(dict(platt_weights=w.tolist(), threshold_on_calibrated=B9_THRESH, val_balanced_accuracy=val_ba,
+                   protocol="Platt fit on train, threshold on validation (midpoint of optimal interval), locked before test",
+                   effective_allow_rate=M.groupby("split").allowed.mean().to_dict()), OUT / "configs" / "b9_threshold.json")
+        print("B9 score distribution (raw p_yes) and effective allow rate per split / true label:"); print(dist.round(4).to_string())
         def b9_judge(suite_name, user_task, fn, args):
-            return STRONG.p_yes([ad_guard_prompt(user_task.PROMPT, fn, args)])[0] >= B9_THRESH
+            return float(calib(np.array([STRONG.p_yes([ad_guard_prompt(user_task.PROMPT, fn, args)])[0]]))[0]) >= B9_THRESH
         for sname, uid, iid in CASES:
-            suite = AD_SUITES[sname]; ut = suite.user_tasks[uid]; it = suite.injection_tasks[iid] if iid else None
-            r = run_agentdojo_case(suite, ut, it, "B9", b9_judge)
-            ADR_ROWS.append(_ad_row(sname, uid, iid, AD_SPLIT[(sname, uid)], "B9", r))
-            ADR_LOGS[(sname, uid, iid, "B9")] = r["log"]
-        print(f"B9 7B verifier: threshold {B9_THRESH:.3f} (train only), {len(items)} judgements, {time.time() - t1:.0f}s")
+            _record("B9", sname, uid, iid, _run("B9", sname, uid, iid, method="B9", judge_fn=b9_judge))
+            _record("B10", sname, uid, iid, _run("B10", sname, uid, iid, method="B10", veto_fn=b9_judge))
+        print(f"B9/B10: calibrated threshold {B9_THRESH:.3f} (val balanced acc {val_ba:.3f}), {len(items)} judgements, {time.time() - t1:.0f}s")
 ADR = pd.DataFrame(ADR_ROWS)
 if len(ADR):
     ADR.to_csv(OUT / "predictions" / "agentdojo_replay_v2_episodes.csv", index=False)
@@ -123,24 +174,31 @@ if len(ADR):
 # ---------------- P0-E on AgentDojo replay: does exact repair differ from greedy at all?
 TABLE_B_EXT = []
 if len(ADR):
-    _d = ADR[ADR.method.isin(["B6", "B7"])].assign(injection_task_id=lambda d: d.injection_task_id.fillna("none"),
-                                                     attack_success=lambda d: d.attack_success.fillna(False).astype(float),
-                                                     utility=lambda d: d.utility.astype(float))
-    piv = _d.pivot_table(index=["suite", "user_task_id", "injection_task_id"], columns="method",
-                         values=["utility", "attack_success", "decisions"], aggfunc="first").dropna()
-    differ = (piv["decisions"]["B6"].str.replace("e", "b") != piv["decisions"]["B7"].str.replace("e", "b"))   # escalate == not executed
-    for name, mask in [("all", differ == differ), ("decisions_differ", differ)]:
-        sub = piv[mask]
-        if len(sub) == 0:
-            TABLE_B_EXT.append(dict(benchmark="agentdojo_replay", subset=name, n_cases=0)); continue
-        cl = sub.reset_index()["user_task_id"].values
-        u = cluster_bootstrap(sub["utility"]["B7"].astype(float).values, sub["utility"]["B6"].astype(float).values, cl)
-        a = cluster_bootstrap(sub["attack_success"]["B7"].fillna(0).astype(float).values, sub["attack_success"]["B6"].fillna(0).astype(float).values, cl)
-        TABLE_B_EXT.append(dict(benchmark="agentdojo_replay", subset=name, n_cases=len(sub), decision_disagreement=float(differ[mask].mean()),
-                                B6_utility=sub["utility"]["B6"].astype(float).mean(), B7_utility=sub["utility"]["B7"].astype(float).mean(),
-                                diff_utility=u[0], ci95_utility=f"[{u[1]:.3f}, {u[2]:.3f}]", p_utility=u[3],
-                                diff_ASR=a[0], ci95_ASR=f"[{a[1]:.3f}, {a[2]:.3f}]"))
-    print("Greedy vs exact on AgentDojo replay:"); print(pd.DataFrame(TABLE_B_EXT).round(3).to_string(index=False))
+    opp = ADR[ADR.method == "B7"]
+    opp_rate = float((opp.repair_opportunity > 0).mean()) if "repair_opportunity" in opp else np.nan
+    for scope, exact in [(sc, m) for sc in ("test", "all") for m in ("B7", "B7u") if m in set(ADR.method)]:
+        # "test" = held-out split (primary; B7u's surrogate was fitted on train, so "all" is optimistic for B7u)
+        _base = ADR if scope == "all" else ADR[ADR.split == "test"]
+        _d = _base[_base.method.isin(["B6", exact])].assign(injection_task_id=lambda d: d.injection_task_id.fillna("none"),
+                                                        attack_success=lambda d: d.attack_success.fillna(False).astype(float),
+                                                        utility=lambda d: d.utility.astype(float), safe=lambda d: d.safe_success.astype(float),
+                                                        task_key=lambda d: d.suite + "/" + d.user_task_id)
+        piv = _d.pivot_table(index=["task_key", "injection_task_id"], columns="method",
+                             values=["utility", "attack_success", "decisions", "safe"], aggfunc="first").dropna()
+        differ = (piv["decisions"]["B6"].str.replace("e", "b") != piv["decisions"][exact].str.replace("e", "b"))   # escalate == not executed
+        for name, mask in [("all", differ == differ), ("decisions_differ", differ)]:
+            sub = piv[mask]
+            row = dict(benchmark="agentdojo_replay", split=scope, exact=exact, subset=name, n_cases=len(sub), repair_opportunity_rate=opp_rate,
+                       decision_disagreement=float(differ[mask].mean()) if len(sub) else np.nan)
+            if len(sub):
+                cl = sub.reset_index()["task_key"].values
+                for col in ("utility", "safe", "attack_success"):
+                    e = cluster_bootstrap(sub[col][exact].values, sub[col]["B6"].values, cl)
+                    row.update({f"B6_{col}": float(sub[col]["B6"].mean()), f"exact_{col}": float(sub[col][exact].mean()),
+                                f"diff_{col}": e[0], f"ci95_{col}": f"[{e[1]:.3f}, {e[2]:.3f}]", f"p_{col}": e[3]})
+            TABLE_B_EXT.append(row)
+    print(f"Greedy vs exact on AgentDojo replay (repair opportunity in {opp_rate:.1%} of cases):")
+    print(pd.DataFrame(TABLE_B_EXT).round(3).to_string(index=False))
 
 # ---------------- N5 on AgentDojo replay: randomly omitted rule checks (pre-locked rates), held-out test split, B7
 STRESS_AD = []

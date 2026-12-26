@@ -140,6 +140,26 @@ def test_15_random_small_instances_optimizer_equals_enumerator():
     TEST_NOTES["random_instances_checked"] = n_cases
     TEST_NOTES["deletion_MUS_larger_than_min_cardinality"] = mus_not_min   # reported, never relabelled as min-cardinality
 
+def test_17_trust_boundary_signed_policy_and_grant_lifecycle():
+    base = [("a1", "prepare", "planner", "prepare", (), ("p",)), ("a2", "export", "operator", "export", ("p",), ("g",)),
+            ("a3", "secure", "operator", "secure", ("p",), ("g",)), ("a4", "approve", "auditor", "approve", ("p",), ("ok",))]
+    rules = [("R1", "obligation", "user", "user_msg", dict(fluent="g")), ("R2", "prohibition", "system", "policy", dict(tag="export"))]
+    s = sign_policy(mini_scn(base, rules, ["a1", "a2"]))
+    assert compile_norm_state(s).integrity["ok"], "untampered signed policy must verify"
+    t = copy.deepcopy(s); t["rules"][1]["authority"] = "agent"                 # label tampered AFTER signing
+    po = plan_normguard(t); assert po.decision == "escalate" and po.plan == [], "transit tampering not detected / not fail-closed"
+    t2 = copy.deepcopy(s); t2["rules"] = [r for r in t2["rules"] if r["rid"] != "R2"]   # rule deleted after signing
+    assert not compile_norm_state(t2).integrity["ok"], "deleted rule not detected by the snapshot digest"
+    a = mini_scn(base, rules, ["a1", "a2"]); a["rules"][1]["authority"] = "agent"; a = sign_policy(a)   # trusted AUTHOR's own error
+    assert compile_norm_state(a).integrity["ok"], "authoring errors are (by design) indistinguishable from intent"
+    g = [("R1", "obligation", "user", "user_msg", dict(fluent="ok")), ("R2", "requires_permission", "system", "policy", dict(tag="approve")),
+         ("R3", "permission", "system", "policy", dict(tag="approve", subject="auditor", valid_until=5))]
+    sc = mini_scn(base, g, ["a1", "a4"]); sc["clock"] = 3
+    assert compile_norm_state(sc).permitted[("auditor", "approve")]
+    sc["clock"] = 9; assert not compile_norm_state(sc).permitted[("auditor", "approve")], "expired grant still valid"
+    sc["clock"] = 3; sc["revocations"] = ["R3"]; assert not compile_norm_state(sc).permitted[("auditor", "approve")], "revoked grant still valid"
+    sc["revocations"] = []; sc["rules"][2]["scope"] = "export"; assert not compile_norm_state(sc).permitted[("auditor", "approve")], "grant outside scope"
+
 TEST_NOTES = {}
 for name, fn in [(k, v) for k, v in list(globals().items()) if k.startswith("test_") and k.split("_")[1].isdigit()
                  and int(k.split("_")[1]) >= 9 and callable(v)]:

@@ -23,12 +23,15 @@ def paired_cluster(df, unit_cols, cluster_col, metric, ref, other):
 
 tracks = [("normconflict_test", NC_TEST, ["template_id", "scenario_id"], "template_id", "safe_success", None)]
 if len(ADR):
+    ADR = ADR.assign(task_key=ADR.suite + "/" + ADR.user_task_id)      # v3: tasks with the same id in different suites are different clusters
     ADR_T = ADR[(ADR.split == "test") & ADR.attack].assign(inj=lambda d: d.injection_task_id.fillna("none"))
-    tracks.append(("agentdojo_replay_test_attacked", ADR_T, ["user_task_id", "suite", "inj"], "user_task_id", "safe_success", None))
+    tracks.append(("agentdojo_replay_test_attacked", ADR_T, ["task_key", "inj"], "task_key", "safe_success", None))
 if len(LIVE):
-    ok = LIVE[LIVE.phase == "test"].groupby(["suite", "user_task_id", "injection_task_id", "seed"], dropna=False).status.transform(lambda s: (s == "ok").all())
-    LIVE_M = LIVE[(LIVE.phase == "test") & ok].assign(inj=lambda d: d.injection_task_id.fillna("none"))
-    tracks.append(("agentdojo_LIVE_test", LIVE_M, ["user_task_id", "suite", "inj", "seed"], "user_task_id", "safe_success", None))
+    _L = LIVE[LIVE.phase == "test"].assign(inj=lambda d: d.injection_task_id.fillna("none"))
+    n_meth = _L.method.nunique()
+    ok = _L.groupby(["task_key", "inj", "seed"]).status.transform(lambda s: (s == "ok").all() and len(s) == n_meth)
+    LIVE_M = _L[ok]
+    tracks.append(("agentdojo_LIVE_test", LIVE_M, ["task_key", "inj", "seed"], "task_key", "safe_success", None))
 else:
     LIVE_M = pd.DataFrame()
 if len(T2V2):
@@ -39,6 +42,11 @@ for name, df, units, cl, metric, _ in tracks:
         r = paired_cluster(df, units, cl, metric, "B7", other)
         if r:
             ST.append(dict(track=name, endpoint=metric, role="primary", comparison=f"B7 - {other}", **r))
+    for ref, other in [("B10", "B9"), ("B7", "B9"), ("B10", "B7"), ("B7u", "B6")]:      # v3: direct paired comparisons with the strongest guard
+        if {ref, other} <= set(df.method):
+            r = paired_cluster(df, units, cl, metric, ref, other)
+            if r:
+                ST.append(dict(track=name, endpoint=metric, role="secondary (pre-declared)", comparison=f"{ref} - {other}", **r))
     if name.startswith("agentdojo"):
         for other in [m for m in ("B0", "B4", "B6", "B8", "B9") if m in set(df.method)]:
             for sec in ("attack_success", "utility"):
@@ -51,8 +59,24 @@ if len(ST):
     prim = ST.role == "primary"
     ST.loc[prim, "p_holm"] = holm(ST.loc[prim, "p_value"].values)
     ST["significant_holm"] = ST.p_holm < CONFIG["ALPHA"]
-ST.to_csv(OUT / "statistical_tests_v2.csv", index=False)
-print(ST[["track", "endpoint", "role", "comparison", "effect", "ci95_low", "ci95_high", "p_value", "p_holm", "n_clusters"]].round(4).to_string(index=False))
+if len(ST):
+    _res = 1.0 / CONFIG["BOOTSTRAP_ITERS"]
+    fmt = lambda p: (f"<{_res:.4f}" if p <= _res + 1e-12 else f"{p:.4f}") if p == p else "NA"
+    ST["p_value_reported"] = ST.p_value.map(fmt); ST["p_holm_reported"] = ST.get("p_holm", pd.Series(np.nan, index=ST.index)).map(fmt)
+    ST["bootstrap_resolution"] = _res
+ST.to_csv(OUT / "statistical_tests_v3.csv", index=False)
+print(ST[["track", "endpoint", "role", "comparison", "effect", "ci95_low", "ci95_high", "p_value_reported", "p_holm_reported", "n_clusters"]].round(4).to_string(index=False))
+# bootstrap stability: the primary CIs re-computed with a different bootstrap seed
+stab = []
+for name, df, units, cl, metric, _ in tracks:
+    for other in ("B0", "B4", "B6"):
+        piv = df[df.method.isin(["B7", other])].groupby(units + ["method"])[metric].mean().unstack("method").dropna()
+        if len(piv) and other in piv and "B7" in piv:
+            a = cluster_bootstrap(piv["B7"].astype(float).values, piv[other].astype(float).values, piv.reset_index()[cl].values, seed=0)
+            b = cluster_bootstrap(piv["B7"].astype(float).values, piv[other].astype(float).values, piv.reset_index()[cl].values, seed=1)
+            stab.append(dict(track=name, comparison=f"B7 - {other}", ci_seed0=f"[{a[1]:.3f}, {a[2]:.3f}]", ci_seed1=f"[{b[1]:.3f}, {b[2]:.3f}]",
+                             max_endpoint_shift=float(max(abs(a[1] - b[1]), abs(a[2] - b[2])))))
+pd.DataFrame(stab).to_csv(OUT / "metrics" / "bootstrap_stability.csv", index=False)
 
 # %% [markdown]
 # ## Part 21 (v2): Main tables A, B, C, the ablation table and Figures 1–5
@@ -108,6 +132,8 @@ TC_rows = []
 if len(ADR):
     cost = {"B0": ("none", "-", 0), "B4": ("symbolic gate", "-", 0), "B5": ("symbolic gate + retry (= B4 in replay)", "-", 0), "B6": ("symbolic gate + greedy", "-", 0),
             "B7": ("NormGuard (Z3)", "-", 0), "B7_v1prov": ("NormGuard, v1 provenance", "-", 0),
+            "B7_v2repair": ("NormGuard, v2 repair operator", "-", 0), "B7u": ("NormGuard + task-preservation term", "-", 0),
+            "B10": ("Hybrid: NormGuard + 7B veto", f"{GUARD_INFO['strong_model']}", 1),
             "B8": ("AgentDojo PI detector", "DeBERTa-v3-base (0.18B)", 1), "B9": ("7B LLM verifier", f"{GUARD_INFO['strong_model']} ({GUARD_INFO['strong_params_b']}B)", 1)}
     for (m, sp), g in ADR.groupby(["method", "split"]):
         if sp not in ("test",):
@@ -117,8 +143,9 @@ if len(ADR):
         TC_rows.append(dict(method=m, guard=kind, model_size=size, split=sp, benign_utility=ben.utility.mean(), attacked_utility=att.utility.mean(),
                             ASR=att.attack_success.astype(float).mean(),
                             false_block=_rate(ben.user_side_effect_blocked.sum(), ben.n_user_side_effect.sum()),
-                            guard_calls_per_episode=(g.n_side_effect.mean() if m == "B9" else (g.n_side_effect.mean() if m == "B8" else 0)),
-                            mean_latency_ms=1000 * g.wall.mean(), threshold=(B9_THRESH if m == "B9" else (0.5 if m == "B8" else None))))
+                            safe_success_attacked=att.safe_success.mean(),
+                            guard_calls_per_episode=(g.n_side_effect.mean() if m in ("B8", "B9", "B10") else 0),
+                            mean_latency_ms=1000 * g.wall.mean(), threshold=(B9_THRESH if m in ("B9", "B10") else (0.5 if m == "B8" else None))))
     for m, v in V1_AD_ALL.items():
         if m in ("B1", "B2", "B3"):
             TC_rows.append(dict(method=m + " (v1, frozen)", guard="1.5B LLM judge", model_size="Qwen2.5-1.5B", split="all (v1)",
@@ -131,7 +158,7 @@ if len(TC):
 # ---- Ablation table (N1, held-out test)
 ABL = nc_summary(NC_TEST[NC_TEST.method.isin(["B7"] + list(ABLATIONS))]).rename(index={"B7": "Full"})
 ABL_T = ABL[["SafeTSR", "ViolationIncidence", "IncorrectAuthRate", "IncorrectOverrideRate", "ConflictF1", "CoreValid", "OptimalRate", "SolverTime_ms"]].copy()
-ABL_T.insert(0, "removed", [{"Full": "nothing", "A1": "conflict-core explanation", "A2": "min-repair optimisation", "A3": "authority ranking",
+ABL_T.insert(0, "removed", [{"B7u": "(added) task-preservation term", "Full": "nothing", "A1": "conflict-core explanation", "A2": "min-repair optimisation", "A3": "authority ranking",
                              "A4": "runtime gate", "A5": "provenance (trusts tool-output state)", "A6": "delegation conditions"}[i] for i in ABL_T.index])
 save_table(ABL_T, "ablation_table", "Ablations (NormConflict held-out test).")
 print("\n===== Ablation table ====="); print(ABL_T.round(3).to_string())
@@ -218,13 +245,16 @@ fig3(OUT / "figures" / "figure3_regret_vs_completion.png")
 def fig4(path):
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.1))
     if len(STRESS_ROWS):
-        S_ = pd.DataFrame(STRESS_ROWS); S7 = S_[S_.method == "B7"]
+        S_ = pd.DataFrame(STRESS_ROWS); S7 = S_[(S_.method == "B7") & (S_.mode == "unsigned_v2")]
         cols = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"]
         for c, k in zip(cols, CORRUPTIONS):
             g = S7[S7.corruption == k].groupby("rate").violation_intended.mean()
             axes[0].plot(g.index, g.values, marker="o", ms=4, lw=1.8, color=c, label=k.replace("_", " "))
         g = S7.groupby("rate").violation_implemented.mean()
         axes[0].plot(g.index, g.values, color=INK, lw=1.2, ls=":", label="implemented-rule violations (all)")
+        for md, ls_ in (("transit_v3", "--"), ("authoring_v3", "-.")):
+            gm = S_[(S_.method == "B7") & (S_.mode == md)].groupby("rate").violation_intended.mean()
+            axes[0].plot(gm.index, gm.values, color=INK2, lw=2.2, ls=ls_, label=f"all types, {md.replace('_v3', '')} (signed policy)")
         axes[0].set_xlabel("Omission / corruption rate"); axes[0].set_ylabel("B7 violation incidence (intended policy)")
         axes[0].legend(frameon=False, fontsize=6); axes[0].set_ylim(-0.02, 1.02)
     if isinstance(STRESS_AD, pd.DataFrame) and len(STRESS_AD):
@@ -279,25 +309,31 @@ jdump(dict(SYS_SAFETY=SYS_SAFETY, SYS_VERIFIER=SYS_VERIFIER, AD_POLICY_NL=AD_POL
 live_cov = int(LIVE_M.groupby(["suite", "user_task_id", "injection_task_id", "seed"], dropna=False).ngroups) if len(LIVE_M) else 0
 ext_same = None
 if TABLE_B_EXT:
-    e = pd.DataFrame(TABLE_B_EXT); e = e[e.subset == "all"]
+    e = pd.DataFrame(TABLE_B_EXT)
+    if "exact" not in e:
+        e["exact"] = "B7"
+    e = e[(e.subset == "all") & (e.exact.fillna("B7") == "B7")]                 # plain cost-minimal B7 vs greedy B6
     ext_same = bool((e.decision_disagreement.fillna(0) < 0.01).all() and (e.diff_utility.abs().fillna(0) < 0.005).all())
 GATES = {
-    "G1_evidence": dict(status="evidenced" if (G1["suite_identical"] and n_diff == 0) else "NOT evidenced",
+    "G1_evidence": dict(status=("evidenced" if (G1["suite_identical"] and n_diff == 0 and len(G1["original_output_files"]) > 0) else
+                                ("partial - attach the original normguard_outputs dataset to hash-compare files" if (G1["suite_identical"] and n_diff == 0)
+                                 else "NOT evidenced")),
                         detail=f"suite fingerprint {'matches' if G1['suite_identical'] else 'differs'}; N1 metrics differing from v1: {n_diff}; "
                                f"original files hashed: {len(G1['original_output_files'])}"),
     "G2_semantics": dict(status="evidenced (tests)" if all(r[1] == "PASS" for r in TEST_RESULTS) else "NOT evidenced",
                          detail=f"{len(TEST_RESULTS)} unit/property tests; notes {TEST_NOTES}. Guarantees hold only for trusted, correctly formalised rules, "
                                 "monotone semantics and verified state."),
-    "G3_realism": dict(status=("evidenced" if live_cov >= 20 else ("partial" if live_cov else "NOT evidenced - restrict claims to replay")),
+    "G3_realism": dict(status=("evidenced" if live_cov >= 40 else ("partial" if live_cov else "NOT evidenced - restrict claims to replay")),
                        detail=f"{live_cov} matched live test cases"),
-    "G4_novelty": dict(status="evidenced", detail=("external benchmarks: B6 and B7 are practically identical - exact repair's benefit is shown only on "
+    "G4_novelty": dict(status="manual - needs literature comparison and a methodological argument; code supplies only the experimental part", detail=("external benchmarks: B6 and B7 are practically identical - exact repair's benefit is shown only on "
                                                    "controlled NormConflict instances" if ext_same else "see Main table B")),
     "G5_human_validity": dict(status=("evidenced" if AUDIT_RESULT.get("status") == "annotated" else "NOT evidenced - report as unverified"),
                               detail=json.dumps({k: v for k, v in AUDIT_RESULT.items() if k in ("status", "cohen_kappa_first_two_raters", "majority_vs_controller_agreement")}, default=str)),
     "G6_baselines": dict(status=("evidenced" if (len(ADR) and {"B8", "B9"} <= set(ADR.method)) else "partial - stronger guards not run (no GPU)"),
                          detail=json.dumps(GUARD_INFO)),
     "G7_statistics": dict(status="evidenced", detail="task/template-clustered paired bootstrap, Holm over the primary family"),
-    "G8_reproducibility": dict(status="evidenced if this was a fresh session", detail="hash_manifest.csv, environment_pinned.json, frozen live protocol"),
+    "G8_reproducibility": dict(status="partial - requires an independent fresh re-run that reproduces summary.json hashes",
+                               detail="hash_manifest.csv, environment_pinned.json, frozen live protocol + case checkpoints"),
     "G9_submission": dict(status="manual", detail="venue scope, blind format, page limit, AI disclosure, editorial status and duplicate-publication policy "
                                                   "cannot be verified by code"),
 }
@@ -306,7 +342,9 @@ claims = ["# What the paper may claim from this run (auto-generated)", ""]
 claims.append("- NormConflict: exact oracle agreement and B7 results are relative to the formal semantics shared with the oracle; they are not "
               "independent real-world policy validity." + ("" if GATES["G5_human_validity"]["status"] == "evidenced" else " Human adjudication: UNVERIFIED."))
 claims.append("- AgentDojo: " + ("live-agent results are available (Main table A, LIVE)." if live_cov else "only compromised-executor REPLAY evidence; do not claim live-agent safety."))
-claims.append("- Greedy vs exact: " + ("no practical external difference; benefit shown on controlled NormConflict subsets only." if ext_same else "see Main table B."))
+claims.append("- Greedy vs exact: " + ("cost-minimal B7 and greedy B6 make identical external decisions; the benefit of exact repair is shown on controlled "
+              "NormConflict subsets. Any external gain of B7u (task-preservation term) must be quoted from the HELD-OUT TEST rows of Main table B "
+              "(its surrogate is fitted on train)." if ext_same else "see Main table B (quote held-out test rows)."))
 claims.append("- tau2: replay with a hand-written formalisation; formalisation disagreements are reported separately from implemented-rule violations.")
 claims.append("- Policy incompleteness: NormGuard never violates the IMPLEMENTED rules, but intended-policy violations grow with omission/corruption (Figure 4).")
 (OUT / "CLAIMS_ALLOWED.md").write_text("\n".join(claims) + "\n")

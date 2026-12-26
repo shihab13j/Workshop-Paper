@@ -1,19 +1,19 @@
 {
  "G1_evidence": {
-  "status": "evidenced",
+  "status": "partial - attach the original normguard_outputs dataset to hash-compare files",
   "detail": "suite fingerprint matches; N1 metrics differing from v1: 0; original files hashed: 0"
  },
  "G2_semantics": {
   "status": "evidenced (tests)",
-  "detail": "16 unit/property tests; notes {'random_instances_checked': 150, 'deletion_MUS_larger_than_min_cardinality': 1}. Guarantees hold only for trusted, correctly formalised rules, monotone semantics and verified state."
+  "detail": "18 unit/property tests; notes {'random_instances_checked': 150, 'deletion_MUS_larger_than_min_cardinality': 1, 'parser_cases': 355, 'parser_passed': 355}. Guarantees hold only for trusted, correctly formalised rules, monotone semantics and verified state."
  },
  "G3_realism": {
   "status": "NOT evidenced - restrict claims to replay",
   "detail": "0 matched live test cases"
  },
  "G4_novelty": {
-  "status": "evidenced",
-  "detail": "external benchmarks: B6 and B7 are practically identical - exact repair's benefit is shown only on controlled NormConflict instances"
+  "status": "manual - needs literature comparison and a methodological argument; code supplies only the experimental part",
+  "detail": "see Main table B"
  },
  "G5_human_validity": {
   "status": "NOT evidenced - report as unverified",
@@ -28,8 +28,8 @@
   "detail": "task/template-clustered paired bootstrap, Holm over the primary family"
  },
  "G8_reproducibility": {
-  "status": "evidenced if this was a fresh session",
-  "detail": "hash_manifest.csv, environment_pinned.json, frozen live protocol"
+  "status": "partial - requires an independent fresh re-run that reproduces summary.json hashes",
+  "detail": "hash_manifest.csv, environment_pinned.json, frozen live protocol + case checkpoints"
  },
  "G9_submission": {
   "status": "manual",

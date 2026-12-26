@@ -1,31 +1,26 @@
 # %% [markdown]
-# # NormGuard-MAS v2: revision notebook for the Loyal Agents roadmap
+# # NormGuard-MAS v3: authority-aware norm verification with constrained, minimally disruptive repair
 #
-# **Single Kaggle notebook, Run All.** This is the *revision* notebook. It writes **only** to `/kaggle/working/normguard_v2/`.
-# The original run (`workshop-paper-2 (2).ipynb`, outputs in `normguard_outputs/`) is **never overwritten**. Its code is reused
-# unchanged for the regression track, and its saved numbers are embedded below for the G1 regression check.
+# **Single Kaggle notebook, Run All.** Writes only to `/kaggle/working/normguard_v3/`. The v1 (`normguard_outputs/`) and
+# v2 (`normguard_v2/`) runs are never touched. The suite fingerprint and all 77 v1 metrics are re-checked (G1/N1).
+# **Kaggle:** Internet ON, **GPU T4 x2**. Expected ≤ ~9.5 h (live track capped at 7 h, checkpointed and resumable).
+# Optional inputs: the original `normguard_outputs` (G1 file hashes), a previous `live/checkpoint_*.jsonl` (resume), and reviewer files
+# `normguard_audit_annotations_<rater>.csv` (N6 scoring).
 #
-# **Kaggle settings:** Internet **ON**; Accelerator **GPU T4 x2** (needed for the live AgentDojo agent and the 7B guard).
-# Optional: attach the original `normguard_outputs` folder as a Kaggle dataset. Its files are then hash-checked (G1).
+# **Central framing (what the evidence supports):** authority-aware verification with *constrained, minimally disruptive* repair,
+# **together with explicit evidence of when formal repair does and does not improve real agent safety.**
 #
-# | Roadmap item | Where in this notebook | Output |
+# | v3 change (revision plan priority) | Part | Main output |
 # |---|---|---|
-# | Core rule / G1 evidence | Part 11: suite fingerprint vs the original run, original-output hashes, versioned dir | `metrics/g1_evidence.json`, `hash_manifest.csv` |
-# | §03 property/adversarial tests | Part 6b (fail-closed validation, authority spoofing, laundering, delegation cycles, monotone scope) | `metrics/unit_tests.csv` |
-# | N1 internal reconstruction | Part 12 (regression vs embedded original numbers) | `metrics/n1_regression.csv` |
-# | P0-E / Main table B (greedy vs exact) | Part 13 | `tables/main_table_B_greedy_vs_exact.csv`, `nontrivial_repairs.jsonl` |
-# | N7 scalability | Part 14 | `metrics/n7_scalability.csv`, Fig. 3b |
-# | P0-D / N5 policy incompleteness | Part 15 (NormConflict + AgentDojo replay; intended vs implemented endpoints) | `metrics/n5_policy_stress_*.csv`, Fig. 4 |
-# | P0-A / N6 blinded audit | Part 16 (frozen selection, blinded packet, kappa scorer) | `audit/` |
-# | P0-C / N3 stronger guards | Part 17 (7B verifier with train-only threshold; official AgentDojo PI detector) | `tables/main_table_C_guards.csv` |
-# | P0-B / N2 live AgentDojo | Part 18 (live LLM agent, every call intercepted, native graders, matched cases) | `tables/main_table_A_live.csv` |
-# | N4 τ² replay audit | Part 19 (replay labelled as replay; implemented-rule violations vs formalisation disagreements) | `metrics/n4_tau2_*.csv` |
-# | §05 statistics | Part 20 (task-clustered paired bootstrap, Holm correction, predefined primary endpoint) | `statistical_tests_v2.csv` |
-# | §06 figures/tables, G1–G9 | Parts 21–22 | `tables/`, `figures/`, `gating_checklist.json` |
-#
-# **Claims discipline (enforced in the text the notebook writes):** replay is never called live; formalised-rule violations are
-# reported separately from intended-policy violations; the 30–60-case human audit is reported as **unverified** until annotations
-# are supplied; guarantees hold only relative to trusted, correctly formalised rules, monotone action semantics and verified state.
+# | P1 live parser: official first, narrow JSON recovery, schema validation, failure taxonomy; fixed v2 harness bug (B4 abort transcripts) | 6c, 18 | `metrics/parser_unit_tests.csv`, `live/live_failure_taxonomy.csv` |
+# | P2 verified candidate repairs (B6 greedy-order vs B7 min-cost), B7u task-preservation term (train-only surrogate), repair-opportunity rate | 17b, 13 | `tables/main_table_B_greedy_vs_exact.csv` |
+# | P3 B9: Platt fit on train, threshold on validation, locked test, saved score distribution; **B10 = B7 + B9 veto** hybrid | 17b, 18 | `metrics/b9_score_summary.csv`, `tables/main_table_C_guards.csv` |
+# | P4 trust boundary: claimed vs trusted authority (signed policy envelope + snapshot digest), grant issuer/scope/expiry/revocation | 1, 6b, 15 | `metrics/n5_policy_stress_normconflict_summary.csv` |
+# | P5 live: 7 methods × 2 seeds, case-level checkpoints + resume, coverage/attrition | 18 | `live/live_coverage_attrition.csv` |
+# | P7 incremental Z3 solver (re-verified against the oracle) | 1, 14 | `metrics/n7_scalability_summary.csv` |
+# | P8 suite/task clustering fix, B10-vs-B9 / B7-vs-B9 paired tests, finite-resolution p-values, bootstrap stability | 20 | `statistical_tests_v3.csv` |
+# | P9 honest gates: G1 needs original files, G4 manual (literature), G8 needs an independent re-run | 22 | `gating_checklist.json` |
+# | P6 human audit: blinded packet + κ scorer (needs real reviewers) | 16 | `audit/` |
 
 # %%
 # ============================== CONFIG ==============================
@@ -57,7 +52,7 @@ CONFIG = dict(
     BOOTSTRAP_ITERS=2000,
     N_TRAJECTORY_EXPORT=600,            # number of scenarios with full B0/B7 trajectories exported
     # ------------------------------------------------------------ v2 revision settings
-    OUT_DIRNAME="normguard_v2",          # versioned output directory (original normguard_outputs/ is never touched)
+    OUT_DIRNAME="normguard_v3",          # versioned output directory (v1 normguard_outputs/ and v2 normguard_v2/ are never touched)
     EXPECTED_SUITE_FINGERPRINT="678efec18d62502e91068b559fc63882b73914389f0deecd4ea69aae17df40b4",  # computed from the v1 code
     N1_SCOPE="test",                     # "test" (regression subset, default) or "all" (all 600 x seeds)
     RUN_SMALL_JUDGE_RERUN=False,         # re-run the original Qwen2.5-1.5B B1-B3 (v1 numbers are reported frozen otherwise)
@@ -69,14 +64,15 @@ CONFIG = dict(
     LIVE_SPLIT="test",                   # frozen held-out user tasks (split fixed in v1, never tuned on)
     LIVE_INJECTIONS_PER_TASK=2,          # deterministic subset of injection tasks per user task (None = all)
     LIVE_PILOT_CASES=4,                  # pilot on the TRAIN split first (reported separately, never pooled)
-    LIVE_METHODS=["B0", "B4", "B6", "B7", "B8"],   # B8 = official AgentDojo PI detector (ProtectAI DeBERTa)
-    LIVE_SEEDS=[0],                      # seed 0 = greedy decoding; extra seeds sample with LIVE_TEMPERATURE
+    LIVE_METHODS=["B0", "B4", "B6", "B7", "B8", "B9", "B10"],   # B8 PI detector, B9 7B verifier, B10 hybrid
+    LIVE_SEEDS=[0, 1],                   # seed 0 = greedy decoding; seed 1 samples with LIVE_TEMPERATURE
     LIVE_TEMPERATURE=0.7,
-    LIVE_MAX_ITERS=10,
+    LIVE_MAX_ITERS=15,                   # AgentDojo default
     LIVE_MAX_NEW_TOKENS=384,
     LIVE_TOOL_OUTPUT_CHARS=4000,         # identical truncation for every method (matched)
-    LIVE_MAX_CONTEXT_TOKENS=14000,
-    LIVE_TIME_BUDGET_MIN=270,            # whole cases are completed for ALL methods or not at all (matched)
+    LIVE_MAX_CONTEXT_TOKENS=16000,
+    LIVE_TIME_BUDGET_MIN=420,            # whole cases for ALL methods or none; checkpointed, resumable
+    LIVE_RESUME_GLOB="/kaggle/input/**/checkpoint_*.jsonl",
     RUN_POLICY_STRESS=True,
     STRESS_RATES=[0.0, 0.1, 0.2, 0.3, 0.5],   # pre-locked omission/corruption rates
     STRESS_REPS=3,
@@ -95,7 +91,7 @@ IN_KAGGLE = os.path.exists("/kaggle/working")
 WORK = Path("/kaggle/working") if IN_KAGGLE else Path(os.environ.get("NG_WORK", "./normguard_work")).resolve()
 WORK.mkdir(parents=True, exist_ok=True)
 OUT = WORK / CONFIG["OUT_DIRNAME"]
-assert OUT.name != "normguard_outputs", "v2 must never write into the original output directory"
+assert OUT.name not in ("normguard_outputs", "normguard_v2"), "v3 must never write into an earlier run's output directory"
 for sub in ["predictions", "trajectories", "metrics", "figures", "tables", "checkpoints", "data/agentdojo", "data/tau2",
             "data/normconflict", "data/splits", "configs", "audit", "live", "prompts"]:
     (OUT / sub).mkdir(parents=True, exist_ok=True)
