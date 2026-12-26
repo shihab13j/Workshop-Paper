@@ -11,7 +11,7 @@
 | `REVISION_NOTES.md` | Roadmap item → what the code does → what still needs a human, the GPU run, or a venue check. |
 
 ## Run on Kaggle
-1. Import `NormGuard_MAS_v2_Kaggle.ipynb`.
+1. Import `NormGuard_MAS_v3_Kaggle.ipynb`.
 2. Settings: **Internet ON**, **Accelerator GPU T4 x2**.
 3. Optional: attach your original `normguard_outputs` folder as a dataset, so G1 hashes every original file.
 4. Optional: attach reviewer files `normguard_audit_annotations_<rater>.csv`, so the N6 audit is scored.
